@@ -36,6 +36,7 @@ p{margin:0;line-height:2.3;word-break:keep-all}
 .b input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;padding:0;margin:0;caret-color:transparent}
 .over{color:var(--no);font-size:13px;align-self:center}.over:empty{display:none}
 [hidden]{display:none!important}
+.pg2{margin-top:28px;padding-top:14px;border-top:1px solid #eee;font-size:14px}.pgt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.pgt span{color:#888;font-size:13px}.pbar{display:flex;height:6px;background:#eee;border-radius:3px;overflow:hidden;margin:8px 0 12px}.pbar i{background:var(--ink)}.pbar i.m{background:#aaa}.pgb{display:flex;gap:8px}.pgb button{flex:1}
 .vc{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px;color:#666}.vc select{flex:1;min-width:0}.vh{font-size:13px;color:#888;margin:0;line-height:1.5}
 #home{max-width:520px;margin:0 auto;padding:48px 16px;display:grid;gap:14px}
 #home h1{margin:0 0 10px}
@@ -62,7 +63,7 @@ mark{background:color-mix(in srgb,var(--ac) 20%,transparent);color:inherit;borde
 details.tx summary{cursor:pointer;color:var(--ac);min-height:36px;display:flex;align-items:center}
 .cue{font-size:20px;font-weight:700;line-height:1.45;margin:14px 0;word-break:keep-all}
 .rv2{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.rv2 button,.act .r{font:inherit;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 16px;cursor:pointer}
+.rv2 button,.pgb button,.act .r{font:inherit;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 16px;cursor:pointer}
 textarea{width:100%;min-height:42vh;font:inherit;font-size:16px;line-height:1.7;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);color:var(--ink);resize:vertical}
 .cov{font-size:28px;font-weight:700}
 .prog{color:var(--mute);font-size:14px}
@@ -412,15 +413,20 @@ function esPick(){
   return pool[i];
 }
 function esCard(stage=0){
-  if(stage===0)ecur=esPick();
-  const {q,p}=ecur,pool=(st.es.q==='all'?EQ:[curQ()]).flatMap(q=>q.parts);
-  const known=pool.filter(x=>(st.es.r[x.id]||{}).l===3).length;
-  let h=`<p class="prog">${esc(q.short)} · ${esc(p.h)} &nbsp;|&nbsp; 앎 ${known} / ${pool.length}</p><div class="cue">${esc(p.cue)}</div>`;
+  const qs=st.es.q==='all'?EQ:[curQ()],pool=qs.flatMap(q=>q.parts);
+  if(stage===0)ecur=esPick();else if(stage==='first'){ecur={q:qs[0],p:pool[0]};stage=0}
+  const {q,p}=ecur,ri=x=>(st.es.r[x.id]||{}).l||0;
+  const c=[0,0,0,0];pool.forEach(x=>c[ri(x)]++);
+  const pct=Math.round((c[3]+c[2]*0.5)/pool.length*100),idx=pool.indexOf(p)+1;
+  let h=`<p class="prog">${esc(q.short)} · ${esc(p.h)} &nbsp;|&nbsp; ${idx} / ${pool.length}번 카드</p><div class="cue">${esc(p.cue)}</div>`;
   h+='<p class="hid">먼저 머릿속으로(또는 입으로) 답을 떠올린 뒤 확인하세요.</p>';
   if(stage>=1)h+=`<div class="mn"><b>줄기</b>${esc(p.g)}</div>`;
   if(stage>=2)h+=chips(p.kw,false)+`<div class="tx">${paras(p)}</div>`;
   h+='<div class="rv2">'+(stage<1?'<button id="s1">줄기 보기</button>':'')+(stage<2?'<button id="s2">답 보기</button>':'')+'</div>';
+  h+=`<div class="pg2"><div class="pgt"><b>진도 ${pct}%</b><span>앎 ${c[3]} · 애매 ${c[2]} · 다시 ${c[1]} · 안 봄 ${c[0]}</span></div><div class="pbar"><i style="width:${c[3]/pool.length*100}%"></i><i class="m" style="width:${c[2]/pool.length*100}%"></i></div><div class="pgb"><button id="efirst">처음 카드로</button><button id="ereset">진도 초기화</button></div></div>`;
   $('eq2').innerHTML=h;
+  $('efirst').onclick=()=>esCard('first');
+  $('ereset').onclick=e=>{const B=e.target;if(!B.dataset.sure){B.dataset.sure=1;B.textContent='한 번 더 누르면 초기화';return}pool.forEach(x=>delete st.es.r[x.id]);save();esCard('first')};
   if($('s1'))$('s1').onclick=()=>esCard(1);
   if($('s2'))$('s2').onclick=()=>esCard(2);
   $('eact').innerHTML='<button class="r" data-l="1">다시</button><button class="r" data-l="2">애매</button><button class="main" data-l="3">앎</button>';
