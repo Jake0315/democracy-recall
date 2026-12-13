@@ -37,6 +37,8 @@ p{margin:0;line-height:2.3;word-break:keep-all}
 .over{color:var(--no);font-size:13px;align-self:center}.over:empty{display:none}
 [hidden]{display:none!important}
 .pg2{margin-top:28px;padding-top:14px;border-top:1px solid #eee;font-size:14px}.pgt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.pgt span{color:#888;font-size:13px}.pbar{display:flex;height:6px;background:#eee;border-radius:3px;overflow:hidden;margin:8px 0 12px}.pbar i{background:var(--ink)}.pbar i.m{background:#aaa}.pgb{display:flex;gap:8px}.pgb button{flex:1}
+.wh{font-size:16px;margin:26px 0 10px;display:flex;justify-content:space-between;align-items:baseline}.wh span{font-size:13px;color:#888;font-weight:400}.wrow{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;padding:6px 0;cursor:pointer;color:var(--ink)}.wb{display:grid;grid-template-columns:minmax(0,1fr) 90px 40px;gap:10px;align-items:center;font-size:14px}.wb .pbar{margin:0}.wl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wv{text-align:right;color:#666;font-size:13px}.wsub{display:block;font-size:12px;color:#888;margin-top:2px}.wc{float:right;color:#b33;font-size:13px;font-weight:400}.you2{font-size:13px;color:#b33;margin-top:4px}.wgo{margin-top:8px;font:inherit;font-size:13px;min-height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;cursor:pointer}.pn u{text-decoration:none;background:#fde2e2;padding:0 2px;border-radius:3px}#wn .pn{margin-bottom:10px}
+.ehint{font-size:13px;color:#888;line-height:1.5;margin:0 0 12px}.lnks{display:flex;gap:16px}.lnks button{font:inherit;font-size:13px;color:#888;background:none;border:0;padding:6px 0;text-decoration:underline;cursor:pointer}#eact .score small{display:block;font-size:11px;color:#888;font-weight:400}
 .vc{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px;color:#666}.vc select{flex:1;min-width:0}.vh{font-size:13px;color:#888;margin:0;line-height:1.5}
 #home{max-width:520px;margin:0 auto;padding:48px 16px;display:grid;gap:14px}
 #home h1{margin:0 0 10px}
@@ -100,6 +102,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-of
 <div id="home"><h1>기말 회상 연습</h1>
 <button class="sub2" data-go="dm"><b>민주주의론</b><span>11개 모델 · 원문 빈칸 통암기</span></button>
 <button class="sub2" data-go="es"><b>교육사회학</b><span>5문항 서술형 · 큰 줄기로 답안 떠올리기</span></button>
+<button class="sub2" data-go="wn"><b>오답노트</b><span>자주 틀린 곳 · 취약한 모델과 문항</span></button>
 <div class="vc"><label for="voice">듣기 목소리</label><select id="voice"></select><button id="vtest" class="tb">미리 듣기</button></div>
 <p id="vhint" class="vh"></p>
 </div>
@@ -115,9 +118,15 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-of
 </main>
 <div class="act"><div><span class="score" id="score"></span><button id="retry" hidden>다시</button><button class="main" id="go">채점</button></div></div>
 </div>
+<div id="wn" hidden>
+<main>
+<div class="bar"><button class="tb bk" data-home aria-label="과목 선택">←</button><div class="seg" id="wmode"><button data-w="dm">민주주의론</button><button data-w="es">교육사회학</button></div></div>
+<div id="wn2"></div>
+</main>
+</div>
 <div id="es" hidden>
 <main>
-<div class="bar"><button class="tb bk" data-home aria-label="과목 선택">←</button><div class="seg" id="emode"><button data-m="0">흐름</button><button data-m="1">단서 회상</button><button data-m="2">백지 쓰기</button></div><button id="etts" class="tb" aria-pressed="false">듣기</button>
+<div class="bar"><button class="tb bk" data-home aria-label="과목 선택">←</button><div class="seg" id="emode"><button data-m="0">읽기</button><button data-m="1">떠올리기</button><button data-m="2">써 보기</button></div><button id="etts" class="tb" aria-pressed="false">듣기</button>
 <select id="eq" aria-label="문항"></select>
 </div>
 <div id="eq2"></div>
@@ -148,7 +157,7 @@ $('model').innerHTML='<option value="all">전체 모델 순환</option><optgroup
 for(const m of M){
   let full='',lines=[];
   m.s.forEach((s,si)=>s[1].forEach(l=>{if(l[0]==='#'){lines.push({si,sub:l.slice(1)});return}lines.push({si,t:l,o:full.length});full+=l+' '}));
-  m.lines=lines;
+  m.lines=lines;m.full=full;
   m.cand=m.c.map(([t,w,n=0])=>{let i=-1;for(let j=0;j<=n;j++)i=full.indexOf(t,i+1);return{t,w,a:i,b:i+t.length,id:m.id+'|'+t+'|'+n}}).filter(c=>c.a>=0);
 }
 
@@ -266,7 +275,7 @@ function grade(){
     if(!right&&typed.length)b.insertAdjacentHTML('beforeend',`<span class="you">${esc(inp.value.trim())}</span>`);
     inp.disabled=true;inp.remove();
     const s=st.stats[c.id]||(st.stats[c.id]={r:0,x:0});
-    if(right){ok++;s.r++;s.x=Math.max(0,s.x-1)}else s.x++;
+    if(right){ok++;s.r++;s.x=Math.max(0,s.x-1)}else{s.x++;s.w=(s.w||0)+1;s.y=inp.value.trim();s.t=Date.now()}
   });
   save();
   $('score').textContent=ok+' / '+cur.picks.length;
@@ -354,10 +363,10 @@ $('model').onchange=e=>{ttsStop();st.model=e.target.value;st.deck=[];save();next
 $('cnt').onchange=e=>{st.cnt=e.target.value;save();next()};
 sync();next();
 // 과목 선택
-function goSub(k){ttsStop();$('home').hidden=k!=='home';$('dm').hidden=k!=='dm';$('es').hidden=k!=='es';if(k==='es')esRender();window.scrollTo(0,0)}
+function goSub(k){ttsStop();['home','dm','es','wn'].forEach(x=>$(x).hidden=k!==x);if(k==='es')esRender();if(k==='wn')wnRender();window.scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-home]');if(!b)return;goSub(b.dataset.go||'home')});
 // ===== 교육사회학 =====
-st.es=Object.assign({mode:'0',q:'q1',lv:0,r:{},dr:{}},st.es||{});
+st.es=Object.assign({mode:'0',q:'q1',lv:0,r:{},dr:{},bm:{},bc:{}},st.es||{});
 const EQ=EM.map((q,i)=>Object.assign(q,{prompt:ER[i].prompt,parts:q.parts.map((p,j)=>Object.assign(p,{h:ER[i].parts[j].h,p:ER[i].parts[j].p,id:q.id+'-'+j}))}));
 const ELV=['전체 보기','줄기 + 핵심어','줄기 + 초성','줄기만','제목만'];
 const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -376,6 +385,7 @@ function esHead(q){return `<div class="hd"><h1>${esc(q.short)}</h1></div><p clas
 function esRender(){
   ttsStop();esSync();save();
   ({'0':esFlow,'1':esCard,'2':esBlank})[st.es.mode]();
+  $('eq2').insertAdjacentHTML('afterbegin',`<p class="ehint">${['답안 뼈대를 읽고, 오른쪽 아래 ‘가리기’로 단서를 한 단계씩 줄여 가며 외웁니다.','질문을 보고 답을 먼저 떠올린 뒤, 정답을 확인하고 얼마나 알았는지 고릅니다. 모르는 카드일수록 자주 나옵니다.','문제만 보고 답안을 직접 쓴 뒤, 모범답안의 핵심어와 대조합니다.'][+st.es.mode]}</p>`);
 }
 // 1) 흐름: 선행조직자(뼈대) + 점진적 단서 제거
 function esFlow(){
@@ -390,7 +400,7 @@ function esFlow(){
     h+='</div>';
   });
   $('eq2').innerHTML=h+'</div>';
-  $('eact').innerHTML=`<span class="score">${ELV[lv]}</span><button class="r" id="eless" ${lv?'':'hidden'}>덜 가리기</button><button class="main" id="emore">${lv<4?'더 가리기':'처음부터'}</button>`;
+  $('eact').innerHTML=`<span class="score">가림 ${lv+1}/5<small>${ELV[lv]}</small></span><button class="r" id="eless" ${lv?'':'hidden'} aria-label="한 단계 덜 가리기">◀</button><button class="main" id="emore">${lv<4?'가리기 ▶':'처음부터'}</button>`;
   $('emore').onclick=()=>{st.es.lv=lv<4?lv+1:0;esRender()};
   if($('eless'))$('eless').onclick=()=>{st.es.lv=Math.max(0,lv-1);esRender()};
   document.querySelectorAll('#eq2 .pn.tap').forEach(n=>n.onclick=e=>{
@@ -414,23 +424,21 @@ function esPick(){
 }
 function esCard(stage=0){
   const qs=st.es.q==='all'?EQ:[curQ()],pool=qs.flatMap(q=>q.parts);
-  if(stage===0)ecur=esPick();else if(stage==='first'){ecur={q:qs[0],p:pool[0]};stage=0}
+  if(stage===0)ecur=esPick();else if(stage==='first'){ecur={q:qs[0],p:pool[0]};stage=0}else if(stage==='pin')stage=0;
   const {q,p}=ecur,ri=x=>(st.es.r[x.id]||{}).l||0;
   const c=[0,0,0,0];pool.forEach(x=>c[ri(x)]++);
   const pct=Math.round((c[3]+c[2]*0.5)/pool.length*100),idx=pool.indexOf(p)+1;
   let h=`<p class="prog">${esc(q.short)} · ${esc(p.h)} &nbsp;|&nbsp; ${idx} / ${pool.length}번 카드</p><div class="cue">${esc(p.cue)}</div>`;
-  h+='<p class="hid">먼저 머릿속으로(또는 입으로) 답을 떠올린 뒤 확인하세요.</p>';
   if(stage>=1)h+=`<div class="mn"><b>줄기</b>${esc(p.g)}</div>`;
   if(stage>=2)h+=chips(p.kw,false)+`<div class="tx">${paras(p)}</div>`;
-  h+='<div class="rv2">'+(stage<1?'<button id="s1">줄기 보기</button>':'')+(stage<2?'<button id="s2">답 보기</button>':'')+'</div>';
-  h+=`<div class="pg2"><div class="pgt"><b>진도 ${pct}%</b><span>앎 ${c[3]} · 애매 ${c[2]} · 다시 ${c[1]} · 안 봄 ${c[0]}</span></div><div class="pbar"><i style="width:${c[3]/pool.length*100}%"></i><i class="m" style="width:${c[2]/pool.length*100}%"></i></div><div class="pgb"><button id="efirst">처음 카드로</button><button id="ereset">진도 초기화</button></div></div>`;
+  h+=`<div class="pg2"><div class="pgt"><b>진도 ${pct}%</b><span>알았음 ${c[3]} · 헷갈림 ${c[2]} · 몰랐음 ${c[1]} · 안 봄 ${c[0]}</span></div><div class="pbar"><i style="width:${c[3]/pool.length*100}%"></i><i class="m" style="width:${c[2]/pool.length*100}%"></i></div><div class="lnks"><button id="efirst">처음 카드부터</button><button id="ereset">진도 초기화</button></div></div>`;
   $('eq2').innerHTML=h;
   $('efirst').onclick=()=>esCard('first');
   $('ereset').onclick=e=>{const B=e.target;if(!B.dataset.sure){B.dataset.sure=1;B.textContent='한 번 더 누르면 초기화';return}pool.forEach(x=>delete st.es.r[x.id]);save();esCard('first')};
+  $('eact').innerHTML=stage<2?(stage<1?'<button class="r" id="s1">힌트(줄기)</button>':'')+'<button class="main" id="s2">정답 보기</button>':'<button class="r" data-l="1">몰랐음</button><button class="r" data-l="2">헷갈림</button><button class="main" data-l="3">알았음</button>';
   if($('s1'))$('s1').onclick=()=>esCard(1);
   if($('s2'))$('s2').onclick=()=>esCard(2);
-  $('eact').innerHTML='<button class="r" data-l="1">다시</button><button class="r" data-l="2">애매</button><button class="main" data-l="3">앎</button>';
-  document.querySelectorAll('#eact [data-l]').forEach(b=>b.onclick=()=>{const r=st.es.r[p.id]||(st.es.r[p.id]={l:0,n:0});r.l=+b.dataset.l;r.n++;save();esCard(0)});
+  document.querySelectorAll('#eact [data-l]').forEach(b=>b.onclick=()=>{const r=st.es.r[p.id]||(st.es.r[p.id]={l:0,n:0});r.l=+b.dataset.l;r.n++;if(r.l===1)r.d=(r.d||0)+1;if(r.l===2)r.a=(r.a||0)+1;save();esCard(0)});
   window.scrollTo(0,0);
 }
 // 3) 백지 쓰기: 자유 회상 후 핵심어 자동 대조
@@ -438,17 +446,66 @@ function esBlank(){
   const q=curQ();
   $('eq2').innerHTML=esHead(q)+`<textarea id="ta" placeholder="문제를 보고 답안을 처음부터 써 보세요. 서론 → 개념 → 분석 → 결론 순서로." spellcheck="false">${esc(st.es.dr[q.id]||'')}</textarea><div id="res"></div>`;
   $('ta').oninput=e=>{st.es.dr[q.id]=e.target.value;save()};
-  $('eact').innerHTML='<button class="r" id="eclr">지우기</button><button class="main" id="echk">대조</button>';
+  $('eact').innerHTML='<button class="r" id="eclr">지우기</button><button class="main" id="echk">모범답안과 대조</button>';
   $('eclr').onclick=()=>{const ta=$('ta');if(!ta.value||$('eclr').dataset.sure){ta.value='';st.es.dr[q.id]='';save();$('res').innerHTML='';$('eclr').textContent='지우기';delete $('eclr').dataset.sure}else{$('eclr').dataset.sure=1;$('eclr').textContent='한 번 더 누르면 지움'}};
   $('echk').onclick=()=>{
     const n=s=>s.toLowerCase().replace(/[\s·,.'‘’"“”()]/g,''),t=n($('ta').value);
     let hit=0,all=0;
     const rows=q.parts.map(p=>{const f=p.kw.map(k=>{const ok=t.includes(n(k));hit+=ok;all++;return `<span class="kw ${ok?'ok':'no'}">${esc(k)}</span>`});const c=p.kw.filter(k=>t.includes(n(k))).length;
       return `<div class="pn"><div class="ph">${esc(p.h)} · ${c}/${p.kw.length}</div><div class="pg"><span class="lab">줄기</span>${esc(p.g)}</div><div class="kws">${f.join('')}</div><details class="tx"><summary>모범답안</summary>${paras(p)}</details></div>`});
+    st.es.bc[q.id]=(st.es.bc[q.id]||0)+1;q.parts.forEach(p=>p.kw.forEach(k=>{if(!t.includes(n(k))){const id=p.id+'|'+k;st.es.bm[id]=(st.es.bm[id]||0)+1}}));save();
     $('res').innerHTML=`<p class="cov">핵심어 ${Math.round(hit/all*100)}% <span class="prog">(${hit}/${all})</span></p><div class="fl" style="gap:10px">${rows.join('')}</div>`;
     $('res').scrollIntoView({behavior:'smooth'});
   };
 }
+
+// ===== 오답노트 =====
+let wtab='dm';
+const pctBar=(v,lab)=>`<div class="wb"><span class="wl">${lab}</span><div class="pbar"><i style="width:${Math.round(v*100)}%"></i></div><span class="wv">${Math.round(v*100)}%</span></div>`;
+function snip(m,c){const a=Math.max(0,c.a-18),b=Math.min(m.full.length,c.b+18);return (a>0?'…':'')+esc(m.full.slice(a,c.a))+'<u>'+esc(c.t)+'</u>'+esc(m.full.slice(c.b,b))+(b<m.full.length?'…':'')}
+function wnDm(){
+  const rows=[],per=[];
+  M.forEach(m=>{let R=0,W=0;m.cand.forEach(c=>{const s=st.stats[c.id];if(!s)return;const w=s.w!=null?s.w:s.x;R+=s.r;W+=w;if(w>0)rows.push({m,c,w,r:s.r,y:s.y,t:s.t||0})});per.push({m,R,W})});
+  const tried=per.filter(x=>x.R+x.W>0);
+  if(!tried.length)return '<p class="hid">아직 채점한 빈칸이 없습니다. 민주주의론에서 빈칸을 풀고 채점하면 여기에 모입니다.</p>';
+  const TR=tried.reduce((a,x)=>a+x.R,0),TW=tried.reduce((a,x)=>a+x.W,0);
+  let h=`<p class="cov">정답률 ${Math.round(TR/(TR+TW)*100)}% <span class="prog">(맞힘 ${TR} · 틀림 ${TW})</span></p>`;
+  h+='<h2 class="wh">모델별 취약도 <span>틀린 비율이 높은 순</span></h2>';
+  tried.sort((a,b)=>b.W/(b.R+b.W)-a.W/(a.R+a.W)).forEach(x=>{h+=`<button class="wrow" data-pm="${x.m.id}">${pctBar(x.W/(x.R+x.W),'모델 '+x.m.id+' '+esc(x.m.name))}</button>`});
+  const un=per.filter(x=>!(x.R+x.W)).map(x=>x.m.id);if(un.length)h+=`<p class="hid">아직 안 푼 모델: ${un.join(', ')}</p>`;
+  rows.sort((a,b)=>b.w-a.w||b.t-a.t);
+  h+=`<h2 class="wh">자주 틀린 빈칸 <span>${rows.length}개</span></h2>`;
+  rows.slice(0,40).forEach(x=>{h+=`<div class="pn"><div class="ph">모델 ${x.m.id} · <b>${esc(x.c.t)}</b> <span class="wc">틀림 ${x.w} · 맞힘 ${x.r}</span></div><div class="pg">${snip(x.m,x.c)}</div>${x.y?`<div class="you2">내 답: ${esc(x.y)}</div>`:''}<button class="wgo" data-pm="${x.m.id}">이 모델 연습</button></div>`});
+  return h;
+}
+function wnEs(){
+  const W=EQ.map(q=>{const c=[0,0,0,0];let D=0,A=0;q.parts.forEach(p=>{const r=st.es.r[p.id]||{};c[r.l||0]++;D+=r.d||0;A+=r.a||0});return{q,c,D,A,miss:0,chk:st.es.bc[q.id]||0}});
+  const cards=[];EQ.forEach(q=>q.parts.forEach(p=>{const r=st.es.r[p.id];if(r&&((r.d||0)+(r.a||0)>0||r.l===1||r.l===2))cards.push({q,p,d:r.d||(r.l===1?1:0),a:r.a||(r.l===2?1:0),l:r.l})}));
+  const kws=Object.entries(st.es.bm).map(([id,n])=>{const [pid,k]=id.split('|');const q=EQ.find(q=>pid.startsWith(q.id+'-'));return{q,k,n,pid}}).filter(x=>x.q);
+  if(!W.some(x=>x.c[0]<x.q.parts.length)&&!kws.length)return '<p class="hid">아직 기록이 없습니다. 떠올리기에서 ‘몰랐음 / 헷갈림’을 고르거나 써 보기에서 대조를 하면 여기에 모입니다.</p>';
+  let h='<h2 class="wh">문항별 숙달도 <span>알았음 1 · 헷갈림 0.5</span></h2>';
+  W.slice().sort((a,b)=>(a.c[3]+a.c[2]/2)/a.q.parts.length-(b.c[3]+b.c[2]/2)/b.q.parts.length).forEach(x=>{const v=(x.c[3]+x.c[2]/2)/x.q.parts.length;
+    h+=`<button class="wrow" data-pq="${x.q.id}">${pctBar(v,esc(x.q.short))}<span class="wsub">몰랐음 ${x.c[1]} · 헷갈림 ${x.c[2]} · 안 봄 ${x.c[0]}${x.chk?` · 써 보기 ${x.chk}회`:''}</span></button>`});
+  cards.sort((a,b)=>(b.d*2+b.a)-(a.d*2+a.a)||a.l-b.l);
+  h+=`<h2 class="wh">자주 막힌 카드 <span>${cards.length}개</span></h2>`;
+  cards.forEach(x=>{h+=`<div class="pn"><div class="ph">${esc(x.q.short)} · ${esc(x.p.h)} <span class="wc">몰랐음 ${x.d} · 헷갈림 ${x.a}</span></div><div class="pg"><b>${esc(x.p.cue)}</b></div><div class="pg"><span class="lab">줄기</span>${esc(x.p.g)}</div><button class="wgo" data-pc="${x.p.id}">이 카드 회상</button></div>`});
+  if(kws.length){kws.sort((a,b)=>b.n-a.n);
+    h+='<h2 class="wh">써 보기에서 자주 빠뜨린 핵심어</h2>';
+    EQ.forEach(q=>{const ks=kws.filter(x=>x.q===q);if(!ks.length)return;h+=`<div class="pn"><div class="ph">${esc(q.short)} <span class="wc">대조 ${st.es.bc[q.id]||0}회</span></div><div class="kws">${ks.slice(0,15).map(x=>`<span class="kw no">${esc(x.k)} ×${x.n}</span>`).join('')}</div></div>`})}
+  return h;
+}
+function wnRender(){
+  document.querySelectorAll('#wmode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===wtab));
+  $('wn2').innerHTML=(wtab==='dm'?wnDm():wnEs())+'<div class="pgb" style="margin-top:28px"><button id="wclr">이 과목 기록 지우기</button></div>';
+  $('wclr').onclick=e=>{const B=e.target;if(!B.dataset.sure){B.dataset.sure=1;B.textContent='한 번 더 누르면 지움';return}
+    if(wtab==='dm')st.stats={};else{st.es.r={};st.es.bm={};st.es.bc={}}save();wnRender()};
+}
+$('wmode').onclick=e=>{const w=e.target.dataset&&e.target.dataset.w;if(!w)return;wtab=w;wnRender()};
+$('wn2').onclick=e=>{const b=e.target.closest('[data-pm],[data-pq],[data-pc]');if(!b)return;
+  if(b.dataset.pm){st.model=b.dataset.pm;st.deck=[];save();goSub('dm');sync();next();return}
+  if(b.dataset.pq){st.es.mode='1';st.es.q=b.dataset.pq;ecur=null;save();goSub('es');return}
+  const p=EQ.flatMap(q=>q.parts).find(p=>p.id===b.dataset.pc);if(!p)return;const q=EQ.find(q=>q.parts.includes(p));
+  st.es.mode='1';st.es.q=q.id;save();goSub('es');ecur={q,p};esCard('pin')};
 $('emode').onclick=e=>{const m=e.target.dataset&&e.target.dataset.m;if(!m)return;st.es.mode=m;esRender()};
 $('eq').onchange=e=>{st.es.q=e.target.value;st.es.lv=0;ecur=null;esRender()};
 $('etts').onclick=()=>{
