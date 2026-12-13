@@ -42,6 +42,7 @@ p{margin:0;line-height:2.3;word-break:keep-all}
 .b input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;padding:0;margin:0;caret-color:transparent}
 .over{color:var(--no);font-size:13px;align-self:center}.over:empty{display:none}
 [hidden]{display:none!important}
+.vc{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px;color:#666}.vc select{flex:1;min-width:0}.vh{font-size:13px;color:#888;margin:0;line-height:1.5}
 #home{max-width:520px;margin:0 auto;padding:48px 16px;display:grid;gap:14px}
 #home h1{margin:0 0 10px}
 .sub2{font:inherit;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:20px;cursor:pointer;display:grid;gap:4px}
@@ -104,6 +105,8 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-of
 <div id="home"><h1>기말 회상 연습</h1>
 <button class="sub2" data-go="dm"><b>민주주의론</b><span>11개 모델 · 원문 빈칸 통암기</span></button>
 <button class="sub2" data-go="es"><b>교육사회학</b><span>5문항 서술형 · 큰 줄기로 답안 떠올리기</span></button>
+<div class="vc"><label for="voice">듣기 목소리</label><select id="voice"></select><button id="vtest" class="tb">미리 듣기</button></div>
+<p id="vhint" class="vh"></p>
 </div>
 <div id="dm" hidden>
 <main>
@@ -461,24 +464,56 @@ function ttsBuild(m){
   }
   return q;
 }
+// 사람 호흡처럼: 문장·쉼표·연결어미에서 끊고 사이에 쉼을 둔다
+function phr(t){
+  t=say(t).replace(/\s+/g,' ').trim();const out=[];
+  t.split(/(?<=[가-힣)」』'"\]][.?!])\s+/).forEach((S,si,SA)=>{
+    const cs=S.split(/(?<=,)\s+/).reduce((a,c)=>{if(a.length&&a[a.length-1].length<14)a[a.length-1]+=' '+c;else a.push(c);return a},[]);
+    cs.forEach((c,ci)=>{
+      let parts=[c];
+      if(c.length>45){const m=[...c.matchAll(/(?:하고|하며|면서|지만|는데|므로|으며|이며|되고|되며|하여|해서) /g)].map(x=>x.index+x[0].length).filter(i=>i>15&&c.length-i>12);
+        if(m.length){const mid=c.length/2,cut=m.reduce((a,b)=>Math.abs(b-mid)<Math.abs(a-mid)?b:a);parts=[c.slice(0,cut).trim(),c.slice(cut).trim()]}}
+      parts.forEach((p,pi)=>out.push({t:p,w:pi<parts.length-1?120:ci<cs.length-1?200:si<SA.length-1?480:0}));
+    });
+  });
+  return out.filter(x=>x.t);
+}
+function vScore(v){const n=v.name;let s=0;
+  if(/Natural|Neural|Online|Premium|Enhanced|프리미엄|고음질|향상/i.test(n))s+=50;
+  if(/SunHi|InJoon|Hyunsu|Yuna|Google/i.test(n))s+=20;if(/Yuna/.test(n)&&/Premium|Enhanced|프리미엄|고음질/.test(n))s+=10;
+  if(!v.localService)s+=5;if(/Heami|Grandma|Grandpa|Eddy|Flo|Reed|Rocko|Sandy|Shelley/i.test(n))s-=40;return s}
+function koVoices(){return SS?SS.getVoices().filter(v=>/^ko/i.test(v.lang)).sort((a,b)=>vScore(b)-vScore(a)):[]}
+function pickVoice(){const vs=koVoices();return vs.find(v=>v.voiceURI===st.voice)||vs[0]||null}
+function speakOne(t,onend){const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=(+st.rate||1)*0.95;u.pitch=1;const v=pickVoice();if(v)u.voice=v;
+  u.onend=onend;u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')ttsStop()};SS.speak(u)}
 function ttsStep(){
   if(!tq)return;
-  document.querySelectorAll('.rd').forEach(e=>e.classList.remove('rd'));
-  if(tq.i>=tq.q.length){
-    if(tq.es)return ttsStop();
-    if(st.model==='all'||st.model[0]==='g'){next();tq={q:ttsBuild(cur.m),i:0};}
-    else return ttsStop();
+  if(!tq.ph||tq.j>=tq.ph.length){
+    if(tq.ph)tq.i++;
+    document.querySelectorAll('.rd').forEach(e=>e.classList.remove('rd'));
+    if(tq.i>=tq.q.length){
+      if(tq.es)return ttsStop();
+      if(st.model==='all'||st.model[0]==='g'){next();tq={q:ttsBuild(cur.m),i:0};}
+      else return ttsStop();
+    }
+    const it=tq.q[tq.i];tq.ph=phr(it.t);tq.j=0;
+    if(it.el){it.el.classList.add('rd');it.el.scrollIntoView({block:'center',behavior:'smooth'})}
+    if(!tq.ph.length)return ttsStep();
   }
-  const it=tq.q[tq.i],u=new SpeechSynthesisUtterance(say(it.t));
-  u.lang='ko-KR';u.rate=+st.rate||1;
-  const v=SS.getVoices().find(v=>/^ko/i.test(v.lang));if(v)u.voice=v;
-  u.onend=()=>{if(tq){tq.i++;ttsStep()}};
-  u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')ttsStop()};
-  if(it.el){it.el.classList.add('rd');it.el.scrollIntoView({block:'center',behavior:'smooth'})}
-  SS.speak(u);
+  const p=tq.ph[tq.j],last=tq.j===tq.ph.length-1,it=tq.q[tq.i],my=tq;
+  const gap=last?(it.t.length<30?800:620):p.w;
+  speakOne(p.t,()=>{if(tq!==my)return;tq.j++;setTimeout(()=>{if(tq===my)ttsStep()},gap/(+st.rate||1))});
 }
+function fillVoices(){const sel=$('voice');if(!sel)return;const vs=koVoices();
+  sel.innerHTML=vs.length?vs.map(v=>`<option value="${v.voiceURI.replace(/"/g,'&quot;')}">${v.name.replace(/</g,'')}${vScore(v)>=50?' ★':''}</option>`).join(''):'<option>한국어 음성 없음</option>';
+  const cur=pickVoice();if(cur)sel.value=cur.voiceURI;
+  const good=cur&&vScore(cur)>=50,ua=navigator.userAgent,h=$('vhint');
+  h.textContent=good?'':/iPhone|iPad|Mac/.test(ua)?'더 자연스러운 목소리: 설정 › 손쉬운 사용 › 읽기 및 말하기 › 음성 › 한국어에서 ‘유나(프리미엄)’을 내려받은 뒤 앱을 다시 여세요.':/Android/.test(ua)?'더 자연스러운 목소리: 설정 › 텍스트 음성 변환에서 Google 엔진의 한국어 고품질 음성을 내려받은 뒤 다시 여세요.':'PC에서는 Microsoft Edge로 열면 ‘SunHi/InJoon (Natural)’ 목소리를 쓸 수 있습니다.'}
+if(SS){fillVoices();SS.addEventListener&&SS.addEventListener('voiceschanged',fillVoices)}
 if(!SS){$('tts').disabled=true;$('tts').textContent='듣기 불가';$('rate').hidden=true}
 $('tts').onclick=()=>{if(tq)return ttsStop();if(!cur)return;SS.cancel();tq={q:ttsBuild(cur.m),i:0};$('tts').setAttribute('aria-pressed','true');$('tts').textContent='정지';ttsStep()};
+$('voice').onchange=e=>{st.voice=e.target.value;save()};
+$('vtest').onclick=()=>{ttsStop();tq={q:[{t:'방어적 수업이란, 교사가 학급 질서를 유지하기 위해 지식을 통제된 단순한 정보로 바꾸어 가르치는 방식입니다. 이렇게 들리면 괜찮습니다.'}],i:0,es:true};ttsStep()};
 $('rate').onchange=e=>{st.rate=e.target.value;save()};
 $('q').addEventListener('click',e=>{if(e.target.id==='rf'&&cur&&!cur.memo)render(cur.m,pick(cur.m,+st.cnt))});
 function show(m){st.mode==='0'?renderMemo(m,0):render(m,pick(m,+st.cnt))}
