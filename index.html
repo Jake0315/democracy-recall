@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>민주주의론 빈칸 회상</title>
+<meta name="claude:search" content="민주주의론 11개 모델 설명을 문장으로 보여 주고 중요도에 따라 무작위로 뚫린 빈칸을 주관식으로 채우는 회상 연습 도구입니다. 빈칸은 띄어쓰기와 칸 수만 보이며, 1단계는 초성 힌트, 2단계는 실전처럼 빈칸만 나옵니다. 단어 시험지, 플래시카드, 백지 테스트와 비슷합니다.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="빈칸 회상">
+<meta name="theme-color" content="#111111">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#eee);--mute:light-dark(#777,#999);--line:light-dark(#d4d4d4,#3a3a3a);--cell:light-dark(#f4f4f4,#1d1d1d);--ac:light-dark(#0a6cff,#5c9dff);--ok:light-dark(#0b8a3e,#4fd17f);--okb:light-dark(#e3f6ea,#0f2b1a);--no:light-dark(#c62828,#ff6b6b);--nob:light-dark(#fdeaea,#311414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:0 auto;padding:12px 16px 120px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2;border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--ink);font:inherit;font-size:15px;padding:0 12px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#model{flex:1 1 180px}select{font:inherit;font-size:16px;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 8px;max-width:100%}
+h1{font-size:22px;line-height:1.25;margin:0}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 4px}
+#rf{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+#rf:active{transform:rotate(-90deg)}
+h2{font-size:14px;color:var(--mute);font-weight:600;margin:18px 0 2px}
+p{margin:0;line-height:2.3;word-break:keep-all}
+.sub{font-weight:700;margin-right:4px}
+.b{position:relative;display:inline-flex;flex-wrap:wrap;gap:2px 7px;vertical-align:middle;margin:2px 1px;cursor:text}
+.w{display:inline-flex;gap:2px}
+.c{width:1.45em;height:1.6em;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:4px;background:var(--cell);line-height:1;font-size:17px}
+.c.h{color:var(--mute)}
+.c.f{border-color:transparent;background:none;width:auto;min-width:.45em}
+.b.on .c.cur{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.b.on .c:not(.f){border-color:color-mix(in srgb,var(--ac) 45%,var(--line))}
+.c.ok{background:var(--okb);border-color:var(--ok);color:var(--ok)}
+.c.no{background:var(--nob);border-color:var(--no);color:var(--no);font-weight:700}
+.b input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;padding:0;margin:0;caret-color:transparent}
+.over{color:var(--no);font-size:13px;align-self:center}.over:empty{display:none}
+.tb{font:inherit;font-size:15px;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
+.tb[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+.ln.rd{background:color-mix(in srgb,var(--ac) 16%,transparent);border-radius:4px}
+.hl3{background:color-mix(in srgb,var(--ac) 22%,transparent);font-weight:700;border-radius:3px;padding:0 1px}
+.hl2{border-bottom:2px solid var(--ac)}
+.hl1{border-bottom:1px dashed var(--mute)}
+.lg{font-size:13px;color:var(--mute);display:flex;gap:10px}
+.mk{cursor:pointer}.mk.rv .c:not(.f){background:color-mix(in srgb,var(--ac) 14%,var(--cell));color:var(--ink)}
+.you{display:block;width:100%;font-size:13px;color:var(--no);text-decoration:line-through;line-height:1.3}
+.act{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.act div{max-width:760px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.act button{font:inherit;font-weight:600;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 18px;cursor:pointer}
+.act .main{flex:1;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.score{font-weight:700;font-size:18px;min-width:3.2em;text-align:center}
+details.dg{margin-top:26px;border-top:1px solid var(--line);padding-top:8px}
+details.dg summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--ac)}
+.one{font-weight:600;margin:4px 0 14px;line-height:1.5;word-break:keep-all}
+.fl{display:flex;flex-direction:column;align-items:stretch}
+.nd{border:1px solid var(--line);border-radius:10px;padding:8px 12px;line-height:1.5;word-break:keep-all;background:var(--cell)}
+.nd b{display:inline-block;font-size:13px;color:var(--bg);background:var(--ink);border-radius:5px;padding:0 6px;margin-right:6px;vertical-align:1px}
+.ar{align-self:center;color:var(--mute);font-size:13px;padding:3px 0;text-align:center}
+.ar::before{content:'↓';display:block;font-size:18px;line-height:1;color:var(--ac)}
+.br{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.br ul{margin:4px 0 0;padding-left:18px}
+.br li{line-height:1.45;margin:3px 0;word-break:keep-all}
+button:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<div class="bar">
+<div class="seg" id="mode"><button data-m="0">외우기</button><button data-m="1">1단계</button><button data-m="2">2단계</button></div>
+<button id="tts" class="tb" aria-pressed="false">듣기</button><select id="rate" aria-label="읽기 속도"><option value="0.8">0.8×</option><option value="1">1.0×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select>
+<select id="model" aria-label="모델"></select>
+<select id="cnt" aria-label="빈칸 수"><option value="3">빈칸 3</option><option value="5">빈칸 5</option><option value="8">빈칸 8</option></select>
+</div>
+<div id="q"></div>
+</main>
+<div class="act"><div><span class="score" id="score"></span><button id="retry" hidden>다시</button><button class="main" id="go">채점</button></div></div>
+<script>
+const M=[
+{id:'1',name:'고전적 민주주의',s:[
+['정당화 원리',['시민들은 자유롭게 번갈아 가며 지배하고 지배받기 위해서 정치적 평등을 누려야 한다.']],
+['핵심적 특징',['입법 및 사법 업무에 시민이 직접 참여.','시민으로 구성된 민회가 최고 권력을 가짐.','최고 권력의 범위에는 도시의 모든 공적 업무가 포함.','다양한 방법으로 공직 후보자를 선출(직접선거, 추첨, 윤번).','일반 시민과 공직자를 구별 짓는 어떤 권한의 차이도 없음.','전쟁 관련 직위를 예외로 하면, 동일인이 같은 직위를 연임할 수 없음.','모든 공직의 임기는 단기간.','공무에 대한 보수 지급.']],
+['일반적 조건',['농업 후배지를 가진 소규모의 도시국가.','시민들에게 ‘자유’ 시간을 창출해 주는 노예경제.','남성들이 자유롭게 공적 직무를 맡을 수 있도록 해주는 가사 노동, 즉 여성 노동.','비교적 소수에게 제한된 시민권.']]],
+c:[['정치적 평등',3],['번갈아 가며 지배하고 지배받기',2],['민회',3],['직접선거, 추첨, 윤번',3],['노예경제',3],['입법 및 사법 업무',2],['연임',2],['공무에 대한 보수 지급',2],['가사 노동',2],['여성 노동',2],['비교적 소수',2],['농업 후배지',2],['도시국가',2],['단기간',1],['권한의 차이',1],['전쟁 관련 직위',1],['모든 공적 업무',1],['‘자유’ 시간',1]]},
+{id:'2.1',name:'보호 공화주의',s:[
+['정당화 원리',['정치 참여는 개인적 자유의 기본 조건이다.','시민들이 스스로 통치하지 않는다면, 타인에 의해 지배될 것이다.']],
+['핵심적 특징',['모든 주요 정치 세력들이 공적 생활에서 적극적 역할을 할 수 있도록 하는 혼합정체와 연관된, ‘인민’과 귀족·군주 간의 세력 균형.','집정관 선출, 통치 평의회 위원 등 여러 가능한 메커니즘을 통해 이루어지는 시민 참여.','자신의 이해를 촉진하고 방어하는 경쟁적 사회집단들.','언론·표현·결사의 자유.','법의 지배.']],
+['일반적 조건',['소규모 도시 공동체.','종교적 숭배의 지속.','독립적 장인과 상인들의 사회.','정치에서 여성, 노동자, ‘피부양가족’의 배제(남성 시민이 공공 영역에 참여할 기회는 확대).','경쟁하는 정치 결사체들 간의 격렬한 갈등.']]],
+c:[['개인적 자유의 기본 조건',3],['타인에 의해 지배',2],['혼합정체',3],['세력 균형',3],['법의 지배',2],['집정관',2],['통치 평의회',1],['경쟁적 사회집단들',2],['언론·표현·결사의 자유',2],['독립적 장인과 상인들의 사회',3],['종교적 숭배',2],['격렬한 갈등',2],['소규모 도시 공동체',1],['‘피부양가족’',1],['적극적 역할',1]]},
+{id:'2.2',name:'계발 공화주의',s:[
+['정당화 원리',['누구도 타인의 지배자가 될 수 없게 하기 위해, 또한 모든 사람이 공익을 위해 스스로 결정하는 과정에서 동등한 자유와 동등한 계발 기회를 누릴 수 있도록 하기 위해, 시민들은 정치적·경제적 평등을 누려야 한다.']],
+['핵심적 특징',['입법 기능과 집행 기능의 분리.','입법부를 구성하는 공공 집회에 시민들이 직접 참여.','공적 이슈에 대해 만장일치가 바람직하지만, 이견이 있을 경우 다수결의 표결 규정.','행정관 또는 사법·행정관이 집행부 지위를 장악.','집행부는 직접선거나 추첨에 의해 임명.']],
+['일반적 조건',['소규모의 비(非)산업적 공동체.','소유권이 다수의 사람들에게 확산되어 있고, 시민권은 재산 보유에 의해 좌우됨. 즉, 독립적 생산자들의 사회.','남성들이 (집 밖) 일과 정치를 자유로이 하도록 해주는 여성의 가사 서비스.']]],
+c:[['정치적·경제적 평등',3],['동등한 자유와 동등한 계발 기회',2],['공익',2],['타인의 지배자',1],['입법 기능과 집행 기능의 분리',3],['공공 집회',2],['만장일치',3],['다수결',2],['행정관 또는 사법·행정관',1],['직접선거나 추첨',2],['비(非)산업적 공동체',2],['재산 보유',2],['독립적 생산자들의 사회',3],['여성의 가사 서비스',2]]},
+{id:'3.1',name:'보호 민주주의',s:[
+['정당화 원리',['통치자로 하여금 전반적으로 시민의 이익에 상응하는 정책을 추구하도록 보증하기 위해서는 시민들이 각자로부터뿐만 아니라 통치자로부터 보호될 필요가 있다.']],
+['핵심적 특징',['주권은 궁극적으로 인민에게 있지만, 정당하게 국가 기능을 수행할 수 있는 대표에게 부여된다.','정기적 선거, 비밀투표, 파벌과 잠재적 지도자 및 정당들 간의 경쟁, 다수결 등은 통치자의 책임성을 확립하는 제도적 기반이다.','국가권력은 비인격적이어야 한다. 즉, 법적으로 한정되고, 집행부와 입법부 및 사법부 간에 분립되어야 한다.','무엇보다도 발언·표현·결사·투표·신념의 자유와 연결된 정치적·시민적 권리나 자유의 형태를 띤 법 앞의 평등을 보증하고 또한 자의적 권력으로부터의 자유를 보증하는 데에는 입헌주의가 핵심이다.','국가와 시민사회의 분리. 즉, 대체로 국가의 활동 영역은, 시민들이 폭력의 위협이나 수용 불가능한 사회적 행위 및 원치 않는 정치적 개입 등으로부터 벗어나 자유롭게 자신의 사적 생활을 추구할 수 있도록 하는 틀을 창출하는 선에서 엄격히 제한되어야 한다.','경쟁하는 여러 권력 중심들과 이익집단들.']],
+['일반적 조건',['정치적으로 자율적인 시민사회의 발전.','생산수단의 사적 소유.','경쟁적 시장경제.','가부장적 가족.','국민국가의 광대한 영토 범위.']]],
+c:[['통치자로부터 보호',3],['대표',3],['책임성',3],['비인격적',3],['입헌주의',3],['국가와 시민사회의 분리',3],['정기적 선거, 비밀투표',2],['법 앞의 평등',2],['자의적 권력으로부터의 자유',2],['인민',1],['경쟁하는 여러 권력 중심들',2],['이익집단들',1],['정치적으로 자율적인 시민사회',2],['생산수단의 사적 소유',2],['경쟁적 시장경제',2],['가부장적 가족',2],['광대한 영토 범위',2],['발언·표현·결사·투표·신념의 자유',1]]},
+{id:'3.2',name:'계발 민주주의',s:[
+['정당화 원리',['정치 생활에의 참여는 개인의 이익을 보호하기 위해서뿐만 아니라 교양 있고 헌신적인 자기 계발적 시민을 창출하기 위해 필요하다.','정치적 관여는 개인 능력의 ‘최고의 그리고 조화로운’ 확장에 필수적이다.']],
+['핵심적 특징',['보통선거권이 있는 인민주권(‘비례적인’ 투표권 할당 체제와 함께).','대의 정부(선출된 지도자, 정기적 선거, 비밀투표 등).','국가권력에 대한 제한과 권력의 분립을 보장하며, 개인의 권리, 무엇보다 사상, 감정, 기호, 토론, 출판, 결사, 그리고 개인적으로 선택한 ‘생활 계획’을 추구할 자유와 관련된 제반 권리의 증진을 보장하는 입헌적 견제 장치.','의회와 공공 관료제의 명백한 구분. 즉, 선출된 자의 기능과 전문(숙련) 행정가의 기능 사이의 구분.','투표, 지방정부에의 광범한 참여, 공적 토론, 배심원 봉사 등을 통해 여러 정부 부문에 시민들이 관여.']],
+['일반적 조건',['최소한의 국가 개입과 독립적 시민사회.','경쟁적 시장경제.','생산수단에 대한 사적 소유와 통제. ‘공동체’ 또는 협력적 소유 형태의 실험이 병존.','여성의 정치적 해방. 그러나 가정 내의 전통적인 노동 분업은 대체로 유지.','발전된 국제 관계를 갖춘 국민국가 체제.']]],
+c:[['자기 계발적 시민',3],['교양 있고 헌신적인',2],['‘최고의 그리고 조화로운’',3],['개인의 이익을 보호',1],['보통선거권',2],['인민주권',2],['‘비례적인’ 투표권 할당 체제',3],['대의 정부',2],['입헌적 견제 장치',2],['‘생활 계획’',2],['의회와 공공 관료제의 명백한 구분',3],['전문(숙련) 행정가',2],['지방정부에의 광범한 참여',2],['배심원 봉사',2],['최소한의 국가 개입',2],['독립적 시민사회',1],['협력적 소유 형태의 실험',2],['여성의 정치적 해방',2],['전통적인 노동 분업',1],['발전된 국제 관계',1],['경쟁적 시장경제',1]]},
+{id:'4',name:'직접민주주의와 정치의 종언',s:[
+['정당화 원리',['‘모두의 자유로운 발전’은 오직 ‘각자의 자유로운 발전’과 더불어서 실현될 수 있다.','자유는 착취의 종식과 궁극적으로 완전한 정치적·경제적 평등을 요구한다.','능력에 따라서 ‘각자가 줄 수 있고’ 또한 ‘필요로 하는 만큼 받을 수’ 있도록, 모든 인간의 가능성을 실현하는 데 필요한 조건은 오직 평등만이 확보할 수 있다.']],
+['핵심적 특징',['#사회주의','공적인 일은 피라미드 구조로 조직된 코뮌(들)이나 평의회(들)에 의해 조정된다.','공무원·법무관·관리자들은 빈번한 선거, 자신의 공동체의 명령적 위임, 소환 등에 따라야 한다.','공직자는 노동자 임금 이상의 급료를 받지 못한다.','새로운 정치 질서를 유지하기 위한 인민의 민병대는 공동체의 통제에 따른다.','#공산주의','모든 형태의 ‘정부’와 ‘정치’는 자율로 대체된다.','모든 공적인 일은 집단적으로 운영된다.','모든 공공 문제에 관한 결정의 원칙은 합의다.','남아 있는 관리 직무는 윤번제나 선거에 의해 배분된다.','모든 군사력이나 강제력은 자체적인 모니터링에 의해 대체된다.']],
+['일반적 조건',['#사회주의','노동계급의 단결.','부르주아 계급의 패배.','모든 계급 특권의 종식.','계급들의 모든 잔재 소멸.','모든 기본적 요구가 충족되고 사람들이 비노동 활동을 추구할 충분한 시간을 가질 수 있도록 생산력이 실질적으로 발전.','국가와 사회의 점진적 통합.','#공산주의','계급의 모든 잔재의 소멸.','결핍의 종식과 생산수단의 사적 소유의 폐지.','시장, 교환 및 화폐의 폐지.','사회적 노동 분업의 종식.']]],
+c:[['‘모두의 자유로운 발전’',3],['‘각자의 자유로운 발전’',3],['착취의 종식',3],['완전한 정치적·경제적 평등',2],['‘각자가 줄 수 있고’',2],['‘필요로 하는 만큼 받을 수’',2],['평등만이',1],['피라미드 구조',3],['코뮌(들)이나 평의회(들)',2],['명령적 위임',3],['소환',2],['노동자 임금',2],['인민의 민병대',2],['자율',3],['집단적으로',1],['합의',3],['윤번제나 선거',2],['자체적인 모니터링',2],['노동계급의 단결',2],['부르주아 계급의 패배',2],['계급 특권의 종식',1],['생산력',2],['국가와 사회의 점진적 통합',2],['결핍의 종식',2],['생산수단의 사적 소유의 폐지',1],['시장, 교환 및 화폐의 폐지',2],['사회적 노동 분업의 종식',2]]},
+{id:'5',name:'경쟁적 엘리트주의 민주주의',s:[
+['정당화 원리',['필요한 입법·행정적 의사 결정을 할 능력을 가진 능숙하고 창의적인 정치 엘리트를 선출하기 위한 방법.','정치적 리더십의 월권이나 부절제를 막는 장치.']],
+['핵심적 특징',['강력한 집행부를 가진 의회제 정부.','경쟁적 정치 엘리트와 정당 간의 경쟁.','정당정치에 의한 의회의 장악.','정치적 리더십의 중심적 역할.','관료제: 독립적이고 잘 훈련된 행정.','‘정치적 의사 결정의 유효한 범위’에 대한 입헌적·실제적 제한.']],
+['일반적 조건',['산업사회.','분절화된 형태의 사회적·정치적 갈등.','빈약한 정보를 가진 감정적인 유권자.','의견의 차이를 용인하는 정치 문화.','능숙하고 기술적으로 훈련된 전문가와 경영자 층의 출현.','국제 체제에서 권력과 이익을 둘러싼 국가 간의 경쟁.']]],
+c:[['능숙하고 창의적인',2],['정치 엘리트를 선출하기 위한 방법',3],['월권이나 부절제',3],['강력한 집행부',3],['의회제 정부',2],['경쟁적 정치 엘리트와 정당 간의 경쟁',2],['정당정치',2],['정치적 리더십의 중심적 역할',3],['독립적이고 잘 훈련된 행정',2],['‘정치적 의사 결정의 유효한 범위’',2],['산업사회',1],['분절화된 형태',2],['빈약한 정보를 가진 감정적인 유권자',3],['의견의 차이를 용인하는 정치 문화',2],['전문가와 경영자 층',2],['국가 간의 경쟁',1]]},
+{id:'6',name:'다원주의',s:[
+['정당화 원리',['소수파들에 의한 통치를 보장, 따라서 정치적 자유를 보장.','지나치게 강력한 파벌과 비반응적인 국가가 나타나는 것을 막는 결정적인 방벽.']],
+['핵심 특징',['1인 1표, 표현의 자유, 조직의 자유 등을 비롯한 시민권.','입법부, 집행부, 사법부, 행정 관료제 사이의 견제와 균형의 체제.','최소한 두 개 이상의 정당을 가진 경쟁적 선거 체제.','#고전적 다원주의','정치적 영향력을 추구하는 (구성원이 서로 겹치는) 다양한 범위의 이익집단들.','정부는 여러 요구들 사이에서 중재하고 판결.','헌법 규정들은 그것을 지탱해 주는 정치 문화와 일체를 이루고 있음.','#신다원주의','다양한 압력 집단이 존재. 하지만 정치적 의제는 기업 권력 쪽으로 편향되어 있음.','국가와 그 부처들은 나름의 부문 이익을 형성.','다양한 정치 문화의 맥락 안에서 또한 경제적 자원의 근본적인 불평등 체제 안에서 헌법 규정들이 작동.']],
+['일반적 조건',['#고전적 다원주의','권력이 사회의 여러 집단들에 의해 공유되고 거래됨.','상이한 유형의 자원들이 사람들 사이에 널리 흩어져 있음.','정치적 절차, 정책 대안의 범위, 정치의 정당한 영역 등에 대한 가치 합의.','정치적 안정을 가져오기에 충분한, 능동적 시민과 수동적 시민 간의 균형.','다원주의적인 자유 시장 사회의 규칙을 지탱하는 국제 체제.','#신다원주의','여러 집단들이 권력을 두고 경쟁.','빈약한 자원 기반밖에 없기 때문에 정치 참여를 충분히 할 수 없는 많은 집단들이 있음.','불균등하게 분포되어 있는 사회·경제적 권력이 한편에서는 정치적 선택에 유리한 기회를 제공하지만, 다른 한편에서는 제약 요인으로 작용.','불평등한 정치 참여: 불충분하게 개방된 정부.','강력한 다국적 경제 이익과 지배적 국가들에 의해 타협되고 조정되는 국제 질서.']]],
+c:[['소수파들에 의한 통치',3],['정치적 자유',1],['비반응적인 국가',2],['결정적인 방벽',3],['1인 1표',1],['견제와 균형',3],['최소한 두 개 이상의 정당',2],['(구성원이 서로 겹치는)',3],['중재하고 판결',3],['정치 문화와 일체',2],['기업 권력 쪽으로 편향',3],['부문 이익',2],['경제적 자원의 근본적인 불평등',2],['공유되고 거래됨',2],['널리 흩어져',1],['가치 합의',3],['능동적 시민과 수동적 시민 간의 균형',3],['빈약한 자원 기반',2],['불균등하게 분포',1],['불충분하게 개방된 정부',2],['다국적 경제 이익',1]]},
+{id:'7',name:'법치 민주주의',s:[
+['정당화 원리',['다수결 원리는 자의적 정부로부터 개인을 보호하고 또한 자유를 유지하는 효과적이고 바람직한 방법이다.','하지만 경제적 삶과 같이 정치적 삶이 개인의 자유와 주도성의 문제가 되기 위해서는, 다수의 지배는 법의 지배에 의해 제한되어야 한다.','이런 조건에서만 다수결 원리는 현명하고 정당하게 기능할 수 있다.']],
+['핵심적 특징',['입헌 국가(명확한 권력분립을 포함하는, 영미 정치 전통의 특징을 모델로 하는).','법의 지배.','시민사회와 사적 생활에 대한 최소한의 국가 개입.','가능한 한 최대 영역에서 자유 시장 사회.']],
+['일반적 조건',['자유주의 원칙에 의해 지도되는 효과적인 정치 리더십.','과다한 관료 규제의 최소화.','이익집단 특히 노조의 역할에 대한 제한.','국제적 자유무역 질서.','모든 유형의 집단주의의 위협의 최소화(가능하면 근절).']]],
+c:[['다수결 원리',3],['자의적 정부',2],['개인의 자유와 주도성',2],['법의 지배에 의해 제한',3],['현명하고 정당하게',2],['입헌 국가',2],['영미 정치 전통',2],['법의 지배',1,1],['최소한의 국가 개입',2],['자유 시장 사회',3],['자유주의 원칙',1],['과다한 관료 규제',2],['노조',2],['국제적 자유무역 질서',2],['집단주의',3]]},
+{id:'8',name:'참여 민주주의',s:[
+['정당화 원리',['자유·자기 계발에 대한 평등한 권리는 ‘참여 사회’ — 정치적 효능감을 제고하고 집단적 문제에 대한 관심을 키우며, 통치 과정에 지속적 관심을 가질 수 있는 식견 있는 시민의 형성에 기여하는 사회 — 에서만 달성될 수 있다.']],
+['핵심적 특징',['직장과 지역공동체를 비롯한 사회의 주요 제도를 조정하는 데 시민이 직접 참여.','정당 간부들로 하여금 직접 당원들에게 책임지게 함으로써 정당 체제를 재조직.','의회제 구조 내에서 ‘참여적 정당들’이 작동.','여러 정치형태의 실험이 가능하도록 보장하는 제도적 개방 체계를 유지.']],
+['일반적 조건',['물적 자원의 재분배를 통해, 여러 사회집단들의 자원 기반의 결핍을 직접 개선.','공적·사적 생활에서 책임 없는 관료 권력을 최소화(가능하면 제거).','정보에 입각한 결정이 보장되도록 하는 개방된 정보 체계.','육아 설비를 재검토하여 남성뿐만 아니라 여성도 공적 생활에 참여할 수 있는 기회를 가질 수 있도록 함.']]],
+c:[['자유·자기 계발에 대한 평등한 권리',2],['‘참여 사회’',3],['정치적 효능감',3],['집단적 문제에 대한 관심',2],['식견 있는 시민',2],['직장과 지역공동체',3],['직접 당원들에게 책임',2],['‘참여적 정당들’',3],['제도적 개방 체계',2],['물적 자원의 재분배',3],['책임 없는 관료 권력',2],['개방된 정보 체계',2],['육아 설비',2],['의회제 구조',1]]},
+{id:'9',name:'숙의 민주주의',s:[
+['정당화 원리',['정치적 결사의 조건은 시민들의 자유롭고 합리적인 동의에서 유래한다.','정치적 결정에 대해 ‘서로 정당하다고 인정할 수 있는 가능성’ 그것이 집단적 문제의 해결책을 모색하는 정당한 기반이 된다.']],
+['핵심 특징',['숙의적 여론조사, 숙의하는 날, 시민 배심원.','온라인상에서 보고서를 제공하는 것에서부터 대표에 직접 접근하는 것에 이르는 여러 전자 정부 조치들.','온라인 공론장 등의 전자 민주주의 프로그램.','정책안의 집단적 분석과 산출.','소규모 공론장에서 초국가적 상황에까지 이르는, 공적 생활 도처에서의 숙의.','숙의적 여론조사와 연계된 국민·주민 투표의 새로운 활용 등.','(숙의 심화: 대의 민주주의의 일신 → 급진적·숙의적 참여 민주주의)']],
+['일반적 조건',['가치 다원주의.','‘정제되고’ ‘사려 깊은’ 선호의 계발을 뒷받침하는 공공 문화와 제도.','숙의 기구와 실천 및 이를 뒷받침하는 이차적 결사체에 대한 공적 자금 제공.']]],
+c:[['자유롭고 합리적인 동의',3],['‘서로 정당하다고 인정할 수 있는 가능성’',3],['집단적 문제의 해결책',1],['숙의적 여론조사',3],['숙의하는 날',2],['시민 배심원',2],['전자 정부 조치들',2],['전자 민주주의 프로그램',2],['온라인 공론장',1],['집단적 분석과 산출',2],['초국가적 상황',1],['국민·주민 투표의 새로운 활용',2],['가치 다원주의',3],['‘정제되고’',2],['‘사려 깊은’',2],['이차적 결사체',2],['공적 자금',2],['대의 민주주의의 일신',1],['급진적·숙의적 참여 민주주의',1]]}
+];
+
+const C={
+'1':[['정치적 평등',3],['민회',3],['직접선거',2],['추첨',3],['윤번',3],['노예경제',3],['입법 및 사법 업무',2],['연임',2],['보수 지급',2],['가사 노동',2],['여성 노동',2],['시민권',2],['농업 후배지',2],['도시국가',2],['단기간',1],['권한',1],['전쟁 관련 직위',1],['공적 업무',1],['‘자유’',1]],
+'2.1':[['개인적 자유',3],['기본 조건',2],['타인',1],['혼합정체',3],['세력 균형',3],['귀족·군주',2],['법의 지배',2],['집정관',2],['통치 평의회',2],['경쟁적 사회집단',2],['언론·표현·결사',2],['도시 공동체',1],['종교적 숭배',2],['독립적 장인',3],['상인',2],['‘피부양가족’',1],['격렬한 갈등',2],['정치 결사체',1],['적극적 역할',1]],
+'2.2':[['정치적·경제적 평등',3],['지배자',1],['공익',2],['동등한 자유',2],['동등한 계발 기회',2],['입법 기능',2],['집행 기능',2],['공공 집회',2],['만장일치',3],['다수결',2],['행정관',1],['직접선거',1],['추첨',1],['비(非)산업적 공동체',2],['소유권',1],['재산 보유',2],['독립적 생산자',3],['가사 서비스',2]],
+'3.1':[['통치자',3,1],['대표',3],['주권',1],['책임성',3],['정기적 선거',2],['비밀투표',2],['비인격적',3],['분립',2],['입헌주의',3],['법 앞의 평등',2],['자의적 권력',2],['시민사회',3],['권력 중심',2],['이익집단',1],['자율적',2],['사적 소유',2],['경쟁적 시장경제',2],['가부장적 가족',2],['광대한 영토',2],['국민국가',1]],
+'3.2':[['자기 계발적 시민',3],['교양',2],['헌신적',2],['‘최고의 그리고 조화로운’',3],['보통선거권',2],['인민주권',2],['‘비례적인’',3],['투표권 할당 체제',2],['대의 정부',2],['입헌적 견제 장치',2],['‘생활 계획’',2],['의회',3],['공공 관료제',3],['전문(숙련) 행정가',2],['지방정부',2],['공적 토론',1],['배심원 봉사',2],['국가 개입',2],['독립적 시민사회',1],['협력적 소유 형태',2],['‘공동체’',1],['정치적 해방',2],['노동 분업',1],['국제 관계',1],['경쟁적 시장경제',1]],
+'4':[['‘모두의 자유로운 발전’',3],['‘각자의 자유로운 발전’',3],['착취',3],['정치적·경제적 평등',2],['‘각자가 줄 수 있고’',2],['‘필요로 하는 만큼 받을 수’',2],['피라미드 구조',3],['코뮌(들)',2],['평의회(들)',2],['빈번한 선거',1],['명령적 위임',3],['소환',2],['노동자 임금',2],['민병대',2],['자율',3],['합의',3],['윤번제',2],['모니터링',2],['노동계급',2],['부르주아 계급',2],['계급 특권',1],['생산력',2],['비노동 활동',1],['점진적 통합',2],['결핍',2],['화폐',2],['사회적 노동 분업',2]],
+'5':[['창의적',2],['정치 엘리트',3],['방법',2],['월권',3],['부절제',3],['강력한 집행부',3],['의회제 정부',2],['정당정치',2],['장악',1],['중심적 역할',3],['관료제',2],['잘 훈련된 행정',2],['유효한 범위',2],['입헌적·실제적 제한',1],['산업사회',1],['분절화된 형태',2],['빈약한 정보',3],['감정적인 유권자',3],['용인',2],['정치 문화',2],['전문가',2],['경영자 층',2],['국제 체제',1]],
+'6':[['소수파',3],['정치적 자유',1],['강력한 파벌',2],['비반응적인 국가',2],['방벽',3],['1인 1표',1],['견제와 균형',3],['경쟁적 선거 체제',2],['겹치는',3],['중재',3],['판결',3],['일체',2],['압력 집단',1],['기업 권력',3],['편향',2],['부문 이익',2],['근본적인 불평등',2],['공유',2],['거래',2],['가치 합의',3],['능동적 시민',3],['수동적 시민',3],['정치적 안정',1],['빈약한 자원 기반',2],['제약 요인',1],['불평등한 정치 참여',1],['불충분하게 개방된 정부',2],['다국적 경제 이익',1]],
+'7':[['다수결 원리',3],['자의적 정부',2],['주도성',2],['다수의 지배',2],['법의 지배',3],['입헌 국가',2],['권력분립',1],['영미 정치 전통',2],['법의 지배',1,1],['국가 개입',2],['자유 시장 사회',3],['자유주의 원칙',1],['관료 규제',2],['노조',2],['자유무역',2],['집단주의',3],['근절',1]],
+'8':[['평등한 권리',2],['‘참여 사회’',3],['정치적 효능감',3],['집단적 문제',2],['식견 있는 시민',2],['직장',3],['지역공동체',3],['정당 간부',2],['당원',2],['의회제 구조',1],['‘참여적 정당들’',3],['제도적 개방 체계',2],['물적 자원',3],['재분배',3],['관료 권력',2],['개방된 정보 체계',2],['육아 설비',2]],
+'9':[['합리적인 동의',3],['정치적 결사',1],['‘서로 정당하다고 인정할 수 있는 가능성’',3],['정당한 기반',1],['숙의적 여론조사',3],['숙의하는 날',2],['시민 배심원',2],['전자 정부',2],['전자 민주주의',2],['온라인 공론장',1],['집단적 분석',2],['초국가적 상황',1],['국민·주민 투표',2],['가치 다원주의',3],['‘정제되고’',2],['‘사려 깊은’',2],['공공 문화',1],['이차적 결사체',2],['공적 자금',2],['일신',1],['급진적·숙의적 참여 민주주의',1]]
+};
+M.forEach(m=>{if(C[m.id])m.c=C[m.id]});
+
+const D={
+'1':{one:'자유 시간을 가진 소수 시민이 번갈아 직접 통치한 민주주의의 원형',st:[
+{k:'배경',t:'노예경제와 여성의 가사 노동이 남성 시민에게 ‘자유’ 시간을 만들어 줌'},
+{a:'그래서 가능했던 생각',k:'원리',t:'시민은 번갈아 지배하고 지배받는다 → 정치적 평등이 필요'},
+{a:'이를 제도로 옮기면',k:'제도',t:'민회가 최고 권력 · 직접선거·추첨·윤번 · 연임 금지·단기 임기 · 공무 보수 지급 → 누구나 실제로 공직을 맡을 수 있게'},
+{a:'하지만',k:'한계',t:'시민권은 비교적 소수 남성에게만. 평등은 그 안에서만 성립'}]},
+'2.1':{one:'참여는 자유를 지키는 ‘수단’, 세력 균형으로 한 집단의 독주를 막음 (마키아벨리, 로마 공화정)',st:[
+{k:'문제',t:'스스로 통치하지 않으면 타인에 의해 지배된다'},
+{a:'그래서',k:'원리',t:'정치 참여 = 개인적 자유의 기본 조건'},
+{a:'참여를 보장하는 장치',k:'제도',t:'혼합정체: 인민·귀족·군주의 세력 균형 · 집정관·통치 평의회를 통한 참여 · 법의 지배 · 언론·표현·결사의 자유'},
+{a:'이런 사회에서',k:'조건',t:'소규모 도시 공동체 · 독립적 장인과 상인 · 결사체 간 격렬한 갈등(갈등이 오히려 균형을 유지) · 여성·노동자 배제'}]},
+'2.2':{one:'2.1이 참여를 수단으로 봤다면, 2.2는 참여로 모두가 동등하게 계발되는 것을 목표로 함 (루소)',st:[
+{k:'목표',t:'누구도 타인의 지배자가 되지 않고, 모두가 공익을 위해 스스로 결정하며 동등하게 계발'},
+{a:'그러려면',k:'원리',t:'정치적 평등만으로는 부족 → 정치적·경제적 평등 (경제적 종속이 정치적 종속으로 이어지므로)'},
+{a:'제도로는',k:'제도',t:'입법 = 시민의 공공 집회가 직접(만장일치 지향, 안 되면 다수결) ↔ 집행 = 선거·추첨으로 뽑은 행정관. 입법과 집행을 분리'},
+{a:'이것이 가능한 사회',k:'조건',t:'소규모 비(非)산업적 공동체 · 소유가 널리 퍼진 독립적 생산자들의 사회 · 여성의 가사 서비스'}]},
+'3.1':{one:'국가는 필요하지만 위험하다 → 대표를 뽑아 맡기되, 선거·법·분립으로 묶어 시민을 ‘보호’',st:[
+{k:'문제',t:'시민은 서로에게서, 그리고 통치자에게서 위협받는다'},
+{a:'그래서',k:'원리',t:'통치자가 시민 이익에 맞게 통치하도록 통제해야 한다'},
+{a:'통제 장치',k:'제도',t:'주권은 인민, 행사는 대표 · 정기 선거·비밀투표·경쟁 → 책임성 · 비인격적 국가권력(삼권분립) · 입헌주의 · 국가와 시민사회의 분리'},
+{a:'이를 받치는 사회',k:'조건',t:'자율적 시민사회 · 생산수단의 사적 소유 · 경쟁적 시장경제 · 가부장적 가족 · 광대한 국민국가'}]},
+'3.2':{one:'3.1의 보호 + 시민의 자기 계발. 큰 국가에서는 대의제와 지방 참여로 시민을 교육 (J. S. 밀)',st:[
+{k:'출발',t:'참여는 이익 보호(3.1)에 그치지 않는다'},
+{a:'더 나아가',k:'원리',t:'참여가 교양 있고 헌신적인 자기 계발적 시민을 만든다 → 능력의 ‘최고의 그리고 조화로운’ 확장'},
+{a:'제도로는',k:'제도',t:'보통선거권 인민주권(단, 지적 능력에 비례한 복수 투표제) · 대의 정부 · 입헌적 견제 · 선출된 의회와 전문 관료제 구분 · 지방정부·배심원 등 참여'},
+{a:'이를 받치는 사회',k:'조건',t:'최소 국가와 독립적 시민사회 · 시장경제 + 협력적 소유 실험 · 여성의 정치적 해방(가정 내 분업은 유지)'}]},
+'4':{one:'착취가 끝나면 국가와 정치 자체가 필요 없어진다 → ‘정치의 종언’ (마르크스)',st:[
+{k:'진단',t:'자유는 착취의 종식과 완전한 정치적·경제적 평등을 요구'},
+{a:'그래서',k:'원리',t:'모두의 자유로운 발전 ⇔ 각자의 자유로운 발전. 능력에 따라 주고 필요에 따라 받음'},
+{a:'1단계: 사회주의',k:'사회주의',t:'피라미드형 코뮌·평의회 · 명령적 위임·소환 · 공직자는 노동자 임금 · 인민의 민병대 (조건: 노동계급 단결, 부르주아 패배, 생산력 발전)'},
+{a:'계급이 사라지면',k:'공산주의',t:'정부·정치 → 자율로 대체 · 합의로 결정 · 윤번제나 선거 · 자체 모니터링 (조건: 시장·화폐 폐지, 분업 종식)'}]},
+'5':{one:'시민의 역할은 통치가 아니라 통치할 엘리트를 고르는 것 (베버, 슘페터)',st:[
+{k:'현실 진단',t:'유권자는 빈약한 정보를 가진 감정적인 존재 · 사회는 산업화·관료화'},
+{a:'그래서',k:'원리',t:'민주주의 = 유능한 정치 엘리트를 선출하는 방법 + 리더십의 월권·부절제를 막는 장치'},
+{a:'제도로는',k:'제도',t:'강력한 집행부를 가진 의회제 · 엘리트·정당 간 경쟁 · 정당정치가 의회 장악 · 독립적이고 잘 훈련된 관료제 · 결정 범위의 입헌적 제한'},
+{a:'이를 받치는 사회',k:'조건',t:'분절화된 갈등 · 의견 차이를 용인하는 정치 문화 · 전문가·경영자 층 · 국가 간 경쟁'}]},
+'6':{one:'권력이 여러 집단에 흩어져 있어 ‘소수파들에 의한 통치’가 자유를 지킨다. 신다원주의는 그 균형이 기업 쪽으로 기울었다고 비판',st:[
+{k:'공통 원리',t:'소수파들에 의한 통치 → 정치적 자유 보장 · 강한 파벌과 비반응적 국가를 막는 방벽'},
+{a:'공통 제도',k:'공통 제도',t:'1인 1표 등 시민권 · 견제와 균형 · 두 개 이상 정당의 경쟁 선거'}],
+br:[['고전적 다원주의',['구성원이 겹치는 다양한 이익집단 경쟁','정부 = 중재·판결자','자원이 널리 흩어짐, 가치 합의','능동적·수동적 시민의 균형 → 안정']],
+['신다원주의',['정치적 의제가 기업 권력 쪽으로 편향','국가도 나름의 부문 이익','경제적 자원의 근본적 불평등','빈약한 자원 → 불평등한 참여']]]},
+'7':{one:'다수도 자의적일 수 있다 → 다수 지배를 법의 지배로 묶고, 국가는 최소·시장은 최대 (하이에크, 신우파)',st:[
+{k:'원리 1',t:'다수결 원리는 자의적 정부로부터 개인을 보호하는 수단'},
+{a:'하지만',k:'원리 2',t:'다수의 지배도 법의 지배에 의해 제한되어야 현명하고 정당하게 기능'},
+{a:'제도로는',k:'제도',t:'입헌 국가(영미 전통) · 법의 지배 · 최소한의 국가 개입 · 최대 영역의 자유 시장 사회'},
+{a:'이를 위해',k:'조건',t:'관료 규제 최소화 · 노조 등 이익집단 제한 · 국제 자유무역 · 집단주의 위협 최소화'}]},
+'8':{one:'참여할수록 더 잘 참여하게 되는 선순환. 참여를 정치 밖 직장·지역까지 넓힘 (맥퍼슨, 페이트먼)',st:[
+{k:'원리',t:'자유·자기 계발의 평등한 권리는 ‘참여 사회’에서만 달성'},
+{a:'참여 사회의 선순환',k:'순환',t:'참여 → 정치적 효능감↑ · 집단적 문제에 관심 → 식견 있는 시민 → 다시 참여 ↺'},
+{a:'제도로는',k:'제도',t:'직장·지역공동체에 직접 참여 · 정당 간부가 당원에게 책임 · 의회 안의 ‘참여적 정당들’ · 제도적 개방 체계'},
+{a:'참여의 걸림돌 제거',k:'조건',t:'물적 자원의 재분배 · 책임 없는 관료 권력 최소화 · 개방된 정보 체계 · 육아 설비(여성 참여)'}]},
+'9':{one:'선호를 그냥 세는 것이 아니라, 숙의로 정제된 선호와 서로 인정할 수 있는 이유가 정당성을 만든다',st:[
+{k:'조건',t:'가치 다원주의: 생각이 다양하니 단순 집계로는 정당성을 얻기 어려움'},
+{a:'그래서',k:'원리',t:'정당성 = 시민들의 자유롭고 합리적인 동의 · ‘서로 정당하다고 인정할 수 있는 가능성’'},
+{a:'제도로는',k:'제도',t:'숙의적 여론조사·숙의하는 날·시민 배심원 · 전자 정부·전자 민주주의 · 정책안의 집단적 분석 · 숙의와 연계한 국민·주민 투표'},
+{a:'숙의 심화의 스펙트럼',k:'방향',t:'대의 민주주의의 일신 → 급진적·숙의적 참여 민주주의'},
+{a:'이를 받치려면',k:'지원',t:'‘정제되고’ ‘사려 깊은’ 선호를 키우는 공공 문화 · 이차적 결사체에 공적 자금'}]}
+};
+
+
+{
+const BASE={3:6,2:3,1:1};
+const KEY='dm-recall-v1';
+let st={mode:'1',model:'all',cnt:'3',stats:{},deck:[]};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const isF=ch=>/[가-힣A-Za-z0-9]/.test(ch);
+const isT=ch=>/[가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9]/.test(ch);
+const cho=ch=>{const k=ch.charCodeAt(0)-0xAC00;return k>=0&&k<11172?CHO[Math.floor(k/588)]:ch};
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+const G=[['g1','묶음 1 · 고전·공화주의 (1, 2.1, 2.2)',['1','2.1','2.2']],['g2','묶음 2 · 자유주의 (3.1, 3.2)',['3.1','3.2']],['g3','묶음 3 · 마르크스·엘리트·다원 (4, 5, 6)',['4','5','6']],['g4','묶음 4 · 현대 (7, 8, 9)',['7','8','9']]];
+$('model').innerHTML='<option value="all">전체 모델 순환</option><optgroup label="묶음">'+G.map(g=>`<option value="${g[0]}">${g[1]}</option>`).join('')+'</optgroup><optgroup label="모델">'+M.map(m=>`<option value="${m.id}">모델 ${m.id} ${m.name}</option>`).join('')+'</optgroup>';
+
+// 각 모델: 줄 단위 오프셋, 후보 위치
+for(const m of M){
+  let full='',lines=[];
+  m.s.forEach((s,si)=>s[1].forEach(l=>{if(l[0]==='#'){lines.push({si,sub:l.slice(1)});return}lines.push({si,t:l,o:full.length});full+=l+' '}));
+  m.lines=lines;
+  m.cand=m.c.map(([t,w,n=0])=>{let i=-1;for(let j=0;j<=n;j++)i=full.indexOf(t,i+1);return{t,w,a:i,b:i+t.length,id:m.id+'|'+t+'|'+n}}).filter(c=>c.a>=0);
+}
+
+let cur=null; // {m, picks, graded}
+
+function weight(c){const s=st.stats[c.id]||{r:0,x:0};return BASE[c.w]*(1+1.5*s.x)/(1+0.7*s.r)}
+function pick(m,k){
+  const pool=m.cand.slice(),out=[];
+  while(out.length<k&&pool.length){
+    let tot=pool.reduce((a,c)=>a+weight(c),0),r=Math.random()*tot,i=0;
+    for(;i<pool.length;i++){r-=weight(pool[i]);if(r<=0)break}
+    const c=pool.splice(Math.min(i,pool.length-1),1)[0];
+    if(out.some(o=>c.a<o.b&&o.a<c.b))continue;
+    out.push(c);
+  }
+  return out.sort((x,y)=>x.a-y.a);
+}
+function nextModel(){
+  const g=G.find(x=>x[0]===st.model);
+  if(st.model!=='all'&&!g)return M.find(m=>m.id===st.model)||M[0];
+  if(!st.deck||!st.deck.length){st.deck=g?g[2].slice():M.map(m=>m.id).sort(()=>Math.random()-.5)}
+  const id=st.deck.shift();save();return M.find(m=>m.id===id);
+}
+
+function blankHTML(c,i){
+  const words=c.t.split(' ');let k=0;
+  const ws=words.map(w=>'<span class="w">'+[...w].map(ch=>{
+    if(!isF(ch))return `<span class="c f">${esc(ch)}</span>`;
+    const h=st.mode==='1'?cho(ch):'';
+    return `<span class="c${h?' h':''}" data-k="${k++}" data-h="${esc(h)}">${esc(h)}</span>`}).join('')+'</span>').join('');
+  return `<span class="b" data-i="${i}">${ws}<span class="over"></span><input type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="빈칸 ${i+1}"></span>`;
+}
+
+function textHTML(m,spans,fn,top=''){
+  let h=`<div class="hd"><h1>모델 ${m.id} ${esc(m.name)}</h1>${st.mode!=='0'?'<button id="rf" aria-label="빈칸 새로 뽑기" title="빈칸 새로 뽑기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="pointer-events:none"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>':''}</div>`+top,si=-1,open=false;
+  for(const L of m.lines){
+    if(L.si!==si){if(open)h+='</p>';si=L.si;h+=`<h2>${esc(m.s[si][0])}</h2><p>`;open=true}
+    if(L.sub){h+=`<span class="sub">[${esc(L.sub)}]</span>`;continue}
+    let t=L.t,pos=0,out='';
+    spans.forEach((c,i)=>{if(c.a>=L.o&&c.b<=L.o+t.length){const a=c.a-L.o;out+=esc(t.slice(pos,a))+fn(c,i);pos=a+c.t.length}});
+    h+='<span class="ln">'+out+esc(t.slice(pos))+'</span> ';
+  }
+  return h+'</p>';
+}
+// 외우기 모드: 0 전체 보기 → 1 상 가림 → 2 상·중 가림 → 3 전부 가림(초성) → 4 칸만
+const LV=['전체 보기','상 가림','상·중 가림','전부 가림','칸만'];
+function spanSet(m,tiers){
+  const out=[];
+  m.cand.filter(c=>tiers.includes(c.w)).sort((x,y)=>y.w-x.w).forEach(c=>{if(!out.some(o=>c.a<o.b&&o.a<c.b))out.push(c)});
+  return out.sort((x,y)=>x.a-y.a);
+}
+function memoHTML(lv){return c=>{
+  const ws=c.t.split(' ').map(w=>'<span class="w">'+[...w].map(ch=>isF(ch)?`<span class="c${lv<4?' h':''}" data-a="${esc(ch)}" data-h="${lv<4?esc(cho(ch)):''}">${lv<4?esc(cho(ch)):''}</span>`:`<span class="c f">${esc(ch)}</span>`).join('')+'</span>').join('');
+  return `<span class="b mk" role="button" tabindex="0">${ws}</span>`}}
+function renderMemo(m,lv){
+  cur={m,memo:true,lv};
+  let h;
+  if(lv===0)h=textHTML(m,spanSet(m,[3,2,1]),c=>`<span class="hl${c.w}">${esc(c.t)}</span>`,'<div class="lg"><span class="hl3">상</span> <span class="hl2">중</span> <span class="hl1">하</span></div>');
+  else h=textHTML(m,spanSet(m,[[3],[3],[3,2],[3,2,1],[3,2,1]][lv]),memoHTML(lv));
+  h+=diagHTML(m);
+  $('q').innerHTML=h;
+  if(lv===0)$('dg').open=true;
+  document.querySelectorAll('.mk').forEach(b=>{const t=()=>{const on=b.classList.toggle('rv');b.querySelectorAll('.c:not(.f)').forEach(el=>{el.textContent=on?el.dataset.a:el.dataset.h;el.classList.toggle('h',!on&&!!el.dataset.h)})};b.onclick=t;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}});
+  $('score').textContent=LV[lv];
+  $('go').textContent=lv<4?'더 가리기':'다음 모델';
+  $('retry').textContent='덜 가리기';$('retry').hidden=lv===0;
+  window.scrollTo(0,0);
+}
+function render(m,picks){
+  cur={m,picks,graded:false};
+  let h=textHTML(m,picks,blankHTML);
+  if(st.mode==='1')h+=diagHTML(m);
+  $('q').innerHTML=h;
+  $('score').textContent='';$('go').textContent='채점';$('retry').textContent='다시';$('retry').hidden=true;
+  document.querySelectorAll('.b').forEach(bind);
+  window.scrollTo(0,0);
+  const first=document.querySelector('.b input');
+  if(first&&matchMedia('(pointer:fine)').matches)first.focus({preventScroll:true});
+}
+
+function diagHTML(m){
+  const d=D[m.id];if(!d)return'';
+  let f=d.st.map((x,i)=>(i&&x.a!==undefined?`<div class="ar">${esc(x.a)}</div>`:(i?'<div class="ar"></div>':''))+`<div class="nd"><b>${esc(x.k)}</b>${esc(x.t)}</div>`).join('');
+  if(d.br)f+='<div class="ar">두 갈래</div><div class="br">'+d.br.map(([k,l])=>`<div class="nd"><b>${esc(k)}</b><ul>${l.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`).join('')+'</div>';
+  return `<details class="dg" id="dg"><summary>도식으로 이해하기</summary><p class="one">${esc(d.one)}</p><div class="fl">${f}</div></details>`;
+}
+function fill(b){
+  const inp=b.querySelector('input'),typed=[...inp.value].filter(isT);
+  const cells=b.querySelectorAll('.c:not(.f)');
+  cells.forEach((el,k)=>{const ch=typed[k];el.textContent=ch||el.dataset.h;el.classList.toggle('h',!ch&&!!el.dataset.h);el.classList.toggle('cur',k===Math.min(typed.length,cells.length-1))});
+  const over=typed.length-cells.length;b.querySelector('.over').textContent=over>0?'+'+over:'';
+}
+function bind(b){
+  const inp=b.querySelector('input');
+  inp.addEventListener('input',()=>fill(b));
+  inp.addEventListener('focus',()=>{b.classList.add('on');fill(b)});
+  inp.addEventListener('blur',()=>b.classList.remove('on'));
+  inp.addEventListener('keydown',e=>{
+    if(e.key!=='Enter'||e.isComposing)return;
+    e.preventDefault();
+    const all=[...document.querySelectorAll('.b input')],i=all.indexOf(inp);
+    if(i<all.length-1)all[i+1].focus();else{inp.blur();grade()}
+  });
+}
+
+function grade(){
+  if(!cur||cur.graded)return;
+  cur.graded=true;let ok=0;
+  document.querySelectorAll('.b').forEach(b=>{
+    const c=cur.picks[+b.dataset.i],inp=b.querySelector('input');
+    const ans=[...c.t].filter(isF),typed=[...inp.value].filter(isT);
+    const right=typed.join('')===ans.join('');
+    b.querySelectorAll('.c:not(.f)').forEach((el,k)=>{el.textContent=ans[k];el.classList.remove('h','cur');el.classList.add(typed[k]===ans[k]?'ok':'no')});
+    b.querySelector('.over').textContent='';
+    if(!right&&typed.length)b.insertAdjacentHTML('beforeend',`<span class="you">${esc(inp.value.trim())}</span>`);
+    inp.disabled=true;inp.remove();
+    const s=st.stats[c.id]||(st.stats[c.id]={r:0,x:0});
+    if(right){ok++;s.r++;s.x=Math.max(0,s.x-1)}else s.x++;
+  });
+  save();
+  $('score').textContent=ok+' / '+cur.picks.length;
+  $('go').textContent='다음';$('retry').hidden=false;
+  const dg=$('dg');if(dg)dg.open=true;
+}
+
+// 듣기(TTS): 현재 모델 원문을 줄 단위로 읽고, 전체/묶음이면 다음 모델로 이어 읽기
+const SS=window.speechSynthesis;let tq=null;
+const say=t=>t.replace(/·/g,', ').replace(/→/g,' 그리고 ').replace(/[‘’]/g,'');
+function ttsStop(){if(!SS)return;tq=null;try{SS.cancel()}catch(e){}document.querySelectorAll('.ln.rd').forEach(e=>e.classList.remove('rd'));$('tts').setAttribute('aria-pressed','false');$('tts').textContent='듣기'}
+function ttsBuild(m){
+  const q=[{t:`모델 ${m.id}. ${m.name}.`}],els=[...document.querySelectorAll('#q .ln')];let k=0,si=-1;
+  for(const L of m.lines){
+    if(L.si!==si){si=L.si;q.push({t:m.s[si][0]+'.'})}
+    if(L.sub){q.push({t:L.sub+'.'});continue}
+    const el=els[k++];
+    (L.t.length>70?L.t.split(/(?<=[.,])\s/):[L.t]).forEach(t=>q.push({t,el}));
+  }
+  return q;
+}
+function ttsStep(){
+  if(!tq)return;
+  document.querySelectorAll('.ln.rd').forEach(e=>e.classList.remove('rd'));
+  if(tq.i>=tq.q.length){
+    if(st.model==='all'||st.model[0]==='g'){next();tq={q:ttsBuild(cur.m),i:0};}
+    else return ttsStop();
+  }
+  const it=tq.q[tq.i],u=new SpeechSynthesisUtterance(say(it.t));
+  u.lang='ko-KR';u.rate=+st.rate||1;
+  const v=SS.getVoices().find(v=>/^ko/i.test(v.lang));if(v)u.voice=v;
+  u.onend=()=>{if(tq){tq.i++;ttsStep()}};
+  u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')ttsStop()};
+  if(it.el){it.el.classList.add('rd');it.el.scrollIntoView({block:'center',behavior:'smooth'})}
+  SS.speak(u);
+}
+if(!SS){$('tts').disabled=true;$('tts').textContent='듣기 불가';$('rate').hidden=true}
+$('tts').onclick=()=>{if(tq)return ttsStop();if(!cur)return;SS.cancel();tq={q:ttsBuild(cur.m),i:0};$('tts').setAttribute('aria-pressed','true');$('tts').textContent='정지';ttsStep()};
+$('rate').onchange=e=>{st.rate=e.target.value;save()};
+$('q').addEventListener('click',e=>{if(e.target.id==='rf'&&cur&&!cur.memo)render(cur.m,pick(cur.m,+st.cnt))});
+function show(m){st.mode==='0'?renderMemo(m,0):render(m,pick(m,+st.cnt))}
+function next(){show(nextModel())}
+$('go').onclick=()=>{ttsStop();if(cur&&cur.memo)return cur.lv<4?renderMemo(cur.m,cur.lv+1):next();cur&&!cur.graded?grade():next()};
+$('retry').onclick=()=>(ttsStop(),0)||cur.memo?renderMemo(cur.m,Math.max(0,cur.lv-1)):render(cur.m,cur.picks);
+
+function sync(){
+  document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.mode));
+  $('model').value=st.model;$('cnt').value=st.cnt;$('rate').value=st.rate||'1';$('cnt').hidden=st.mode==='0';
+}
+$('mode').onclick=e=>{const m=e.target.dataset&&e.target.dataset.m;if(!m)return;ttsStop();const was=st.mode;st.mode=m;save();sync();if(!cur)return;if(m==='0')renderMemo(cur.m,0);else if(was==='0')render(cur.m,pick(cur.m,+st.cnt));else render(cur.m,cur.picks)};
+$('model').onchange=e=>{ttsStop();st.model=e.target.value;st.deck=[];save();next()};
+$('cnt').onchange=e=>{st.cnt=e.target.value;save();next()};
+sync();next();
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
