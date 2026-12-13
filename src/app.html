@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>민주주의론 빈칸 회상</title>
+<meta name="claude:search" content="민주주의론 11개 모델 설명을 문장으로 보여 주고 중요도에 따라 무작위로 뚫린 빈칸을 주관식으로 채우는 회상 연습 도구입니다. 빈칸은 띄어쓰기와 칸 수만 보이며, 1단계는 초성 힌트, 2단계는 실전처럼 빈칸만 나옵니다. 단어 시험지, 플래시카드, 백지 테스트와 비슷합니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#eee);--mute:light-dark(#777,#999);--line:light-dark(#d4d4d4,#3a3a3a);--cell:light-dark(#f4f4f4,#1d1d1d);--ac:light-dark(#0a6cff,#5c9dff);--ok:light-dark(#0b8a3e,#4fd17f);--okb:light-dark(#e3f6ea,#0f2b1a);--no:light-dark(#c62828,#ff6b6b);--nob:light-dark(#fdeaea,#311414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:0 auto;padding:12px 16px 120px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2;border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--ink);font:inherit;font-size:15px;padding:0 12px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#model{flex:1 1 180px}select{font:inherit;font-size:16px;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 8px;max-width:100%}
+h1{font-size:22px;line-height:1.25;margin:0}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 4px}
+#rf{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+#rf:active{transform:rotate(-90deg)}
+h2{font-size:14px;color:var(--mute);font-weight:600;margin:18px 0 2px}
+p{margin:0;line-height:2.3;word-break:keep-all}
+.sub{font-weight:700;margin-right:4px}
+.b{position:relative;display:inline-flex;flex-wrap:wrap;gap:2px 7px;vertical-align:middle;margin:2px 1px;cursor:text}
+.w{display:inline-flex;gap:2px}
+.c{width:1.45em;height:1.6em;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:4px;background:var(--cell);line-height:1;font-size:17px}
+.c.h{color:var(--mute)}
+.c.f{border-color:transparent;background:none;width:auto;min-width:.45em}
+.b.on .c.cur{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.b.on .c:not(.f){border-color:color-mix(in srgb,var(--ac) 45%,var(--line))}
+.c.ok{background:var(--okb);border-color:var(--ok);color:var(--ok)}
+.c.no{background:var(--nob);border-color:var(--no);color:var(--no);font-weight:700}
+.b input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;padding:0;margin:0;caret-color:transparent}
+.over{color:var(--no);font-size:13px;align-self:center}.over:empty{display:none}
+.tb{font:inherit;font-size:15px;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
+.tb[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+.ln.rd{background:color-mix(in srgb,var(--ac) 16%,transparent);border-radius:4px}
+.hl3{background:color-mix(in srgb,var(--ac) 22%,transparent);font-weight:700;border-radius:3px;padding:0 1px}
+.hl2{border-bottom:2px solid var(--ac)}
+.hl1{border-bottom:1px dashed var(--mute)}
+.lg{font-size:13px;color:var(--mute);display:flex;gap:10px}
+.mk{cursor:pointer}.mk.rv .c:not(.f){background:color-mix(in srgb,var(--ac) 14%,var(--cell));color:var(--ink)}
+.you{display:block;width:100%;font-size:13px;color:var(--no);text-decoration:line-through;line-height:1.3}
+.act{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.act div{max-width:760px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.act button{font:inherit;font-weight:600;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 18px;cursor:pointer}
+.act .main{flex:1;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.score{font-weight:700;font-size:18px;min-width:3.2em;text-align:center}
+details.dg{margin-top:26px;border-top:1px solid var(--line);padding-top:8px}
+details.dg summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--ac)}
+.one{font-weight:600;margin:4px 0 14px;line-height:1.5;word-break:keep-all}
+.fl{display:flex;flex-direction:column;align-items:stretch}
+.nd{border:1px solid var(--line);border-radius:10px;padding:8px 12px;line-height:1.5;word-break:keep-all;background:var(--cell)}
+.nd b{display:inline-block;font-size:13px;color:var(--bg);background:var(--ink);border-radius:5px;padding:0 6px;margin-right:6px;vertical-align:1px}
+.ar{align-self:center;color:var(--mute);font-size:13px;padding:3px 0;text-align:center}
+.ar::before{content:'↓';display:block;font-size:18px;line-height:1;color:var(--ac)}
+.br{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.br ul{margin:4px 0 0;padding-left:18px}
+.br li{line-height:1.45;margin:3px 0;word-break:keep-all}
+button:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<div class="bar">
+<div class="seg" id="mode"><button data-m="0">외우기</button><button data-m="1">1단계</button><button data-m="2">2단계</button></div>
+<button id="tts" class="tb" aria-pressed="false">듣기</button><select id="rate" aria-label="읽기 속도"><option value="0.8">0.8×</option><option value="1">1.0×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select>
+<select id="model" aria-label="모델"></select>
+<select id="cnt" aria-label="빈칸 수"><option value="3">빈칸 3</option><option value="5">빈칸 5</option><option value="8">빈칸 8</option></select>
+</div>
+<div id="q"></div>
+</main>
+<div class="act"><div><span class="score" id="score"></span><button id="retry" hidden>다시</button><button class="main" id="go">채점</button></div></div>
+<script>
+/*DATA*/
+/*DIAG*/
+{
+const BASE={3:6,2:3,1:1};
+const KEY='dm-recall-v1';
+let st={mode:'1',model:'all',cnt:'3',stats:{},deck:[]};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const isF=ch=>/[가-힣A-Za-z0-9]/.test(ch);
+const isT=ch=>/[가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9]/.test(ch);
+const cho=ch=>{const k=ch.charCodeAt(0)-0xAC00;return k>=0&&k<11172?CHO[Math.floor(k/588)]:ch};
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+const G=[['g1','묶음 1 · 고전·공화주의 (1, 2.1, 2.2)',['1','2.1','2.2']],['g2','묶음 2 · 자유주의 (3.1, 3.2)',['3.1','3.2']],['g3','묶음 3 · 마르크스·엘리트·다원 (4, 5, 6)',['4','5','6']],['g4','묶음 4 · 현대 (7, 8, 9)',['7','8','9']]];
+$('model').innerHTML='<option value="all">전체 모델 순환</option><optgroup label="묶음">'+G.map(g=>`<option value="${g[0]}">${g[1]}</option>`).join('')+'</optgroup><optgroup label="모델">'+M.map(m=>`<option value="${m.id}">모델 ${m.id} ${m.name}</option>`).join('')+'</optgroup>';
+
+// 각 모델: 줄 단위 오프셋, 후보 위치
+for(const m of M){
+  let full='',lines=[];
+  m.s.forEach((s,si)=>s[1].forEach(l=>{if(l[0]==='#'){lines.push({si,sub:l.slice(1)});return}lines.push({si,t:l,o:full.length});full+=l+' '}));
+  m.lines=lines;
+  m.cand=m.c.map(([t,w,n=0])=>{let i=-1;for(let j=0;j<=n;j++)i=full.indexOf(t,i+1);return{t,w,a:i,b:i+t.length,id:m.id+'|'+t+'|'+n}}).filter(c=>c.a>=0);
+}
+
+let cur=null; // {m, picks, graded}
+
+function weight(c){const s=st.stats[c.id]||{r:0,x:0};return BASE[c.w]*(1+1.5*s.x)/(1+0.7*s.r)}
+function pick(m,k){
+  const pool=m.cand.slice(),out=[];
+  while(out.length<k&&pool.length){
+    let tot=pool.reduce((a,c)=>a+weight(c),0),r=Math.random()*tot,i=0;
+    for(;i<pool.length;i++){r-=weight(pool[i]);if(r<=0)break}
+    const c=pool.splice(Math.min(i,pool.length-1),1)[0];
+    if(out.some(o=>c.a<o.b&&o.a<c.b))continue;
+    out.push(c);
+  }
+  return out.sort((x,y)=>x.a-y.a);
+}
+function nextModel(){
+  const g=G.find(x=>x[0]===st.model);
+  if(st.model!=='all'&&!g)return M.find(m=>m.id===st.model)||M[0];
+  if(!st.deck||!st.deck.length){st.deck=g?g[2].slice():M.map(m=>m.id).sort(()=>Math.random()-.5)}
+  const id=st.deck.shift();save();return M.find(m=>m.id===id);
+}
+
+function blankHTML(c,i){
+  const words=c.t.split(' ');let k=0;
+  const ws=words.map(w=>'<span class="w">'+[...w].map(ch=>{
+    if(!isF(ch))return `<span class="c f">${esc(ch)}</span>`;
+    const h=st.mode==='1'?cho(ch):'';
+    return `<span class="c${h?' h':''}" data-k="${k++}" data-h="${esc(h)}">${esc(h)}</span>`}).join('')+'</span>').join('');
+  return `<span class="b" data-i="${i}">${ws}<span class="over"></span><input type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="빈칸 ${i+1}"></span>`;
+}
+
+function textHTML(m,spans,fn,top=''){
+  let h=`<div class="hd"><h1>모델 ${m.id} ${esc(m.name)}</h1>${st.mode!=='0'?'<button id="rf" aria-label="빈칸 새로 뽑기" title="빈칸 새로 뽑기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="pointer-events:none"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>':''}</div>`+top,si=-1,open=false;
+  for(const L of m.lines){
+    if(L.si!==si){if(open)h+='</p>';si=L.si;h+=`<h2>${esc(m.s[si][0])}</h2><p>`;open=true}
+    if(L.sub){h+=`<span class="sub">[${esc(L.sub)}]</span>`;continue}
+    let t=L.t,pos=0,out='';
+    spans.forEach((c,i)=>{if(c.a>=L.o&&c.b<=L.o+t.length){const a=c.a-L.o;out+=esc(t.slice(pos,a))+fn(c,i);pos=a+c.t.length}});
+    h+='<span class="ln">'+out+esc(t.slice(pos))+'</span> ';
+  }
+  return h+'</p>';
+}
+// 외우기 모드: 0 전체 보기 → 1 상 가림 → 2 상·중 가림 → 3 전부 가림(초성) → 4 칸만
+const LV=['전체 보기','상 가림','상·중 가림','전부 가림','칸만'];
+function spanSet(m,tiers){
+  const out=[];
+  m.cand.filter(c=>tiers.includes(c.w)).sort((x,y)=>y.w-x.w).forEach(c=>{if(!out.some(o=>c.a<o.b&&o.a<c.b))out.push(c)});
+  return out.sort((x,y)=>x.a-y.a);
+}
+function memoHTML(lv){return c=>{
+  const ws=c.t.split(' ').map(w=>'<span class="w">'+[...w].map(ch=>isF(ch)?`<span class="c${lv<4?' h':''}" data-a="${esc(ch)}" data-h="${lv<4?esc(cho(ch)):''}">${lv<4?esc(cho(ch)):''}</span>`:`<span class="c f">${esc(ch)}</span>`).join('')+'</span>').join('');
+  return `<span class="b mk" role="button" tabindex="0">${ws}</span>`}}
+function renderMemo(m,lv){
+  cur={m,memo:true,lv};
+  let h;
+  if(lv===0)h=textHTML(m,spanSet(m,[3,2,1]),c=>`<span class="hl${c.w}">${esc(c.t)}</span>`,'<div class="lg"><span class="hl3">상</span> <span class="hl2">중</span> <span class="hl1">하</span></div>');
+  else h=textHTML(m,spanSet(m,[[3],[3],[3,2],[3,2,1],[3,2,1]][lv]),memoHTML(lv));
+  h+=diagHTML(m);
+  $('q').innerHTML=h;
+  if(lv===0)$('dg').open=true;
+  document.querySelectorAll('.mk').forEach(b=>{const t=()=>{const on=b.classList.toggle('rv');b.querySelectorAll('.c:not(.f)').forEach(el=>{el.textContent=on?el.dataset.a:el.dataset.h;el.classList.toggle('h',!on&&!!el.dataset.h)})};b.onclick=t;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}});
+  $('score').textContent=LV[lv];
+  $('go').textContent=lv<4?'더 가리기':'다음 모델';
+  $('retry').textContent='덜 가리기';$('retry').hidden=lv===0;
+  window.scrollTo(0,0);
+}
+function render(m,picks){
+  cur={m,picks,graded:false};
+  let h=textHTML(m,picks,blankHTML);
+  if(st.mode==='1')h+=diagHTML(m);
+  $('q').innerHTML=h;
+  $('score').textContent='';$('go').textContent='채점';$('retry').textContent='다시';$('retry').hidden=true;
+  document.querySelectorAll('.b').forEach(bind);
+  window.scrollTo(0,0);
+  const first=document.querySelector('.b input');
+  if(first&&matchMedia('(pointer:fine)').matches)first.focus({preventScroll:true});
+}
+
+function diagHTML(m){
+  const d=D[m.id];if(!d)return'';
+  let f=d.st.map((x,i)=>(i&&x.a!==undefined?`<div class="ar">${esc(x.a)}</div>`:(i?'<div class="ar"></div>':''))+`<div class="nd"><b>${esc(x.k)}</b>${esc(x.t)}</div>`).join('');
+  if(d.br)f+='<div class="ar">두 갈래</div><div class="br">'+d.br.map(([k,l])=>`<div class="nd"><b>${esc(k)}</b><ul>${l.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`).join('')+'</div>';
+  return `<details class="dg" id="dg"><summary>도식으로 이해하기</summary><p class="one">${esc(d.one)}</p><div class="fl">${f}</div></details>`;
+}
+function fill(b){
+  const inp=b.querySelector('input'),typed=[...inp.value].filter(isT);
+  const cells=b.querySelectorAll('.c:not(.f)');
+  cells.forEach((el,k)=>{const ch=typed[k];el.textContent=ch||el.dataset.h;el.classList.toggle('h',!ch&&!!el.dataset.h);el.classList.toggle('cur',k===Math.min(typed.length,cells.length-1))});
+  const over=typed.length-cells.length;b.querySelector('.over').textContent=over>0?'+'+over:'';
+}
+function bind(b){
+  const inp=b.querySelector('input');
+  inp.addEventListener('input',()=>fill(b));
+  inp.addEventListener('focus',()=>{b.classList.add('on');fill(b)});
+  inp.addEventListener('blur',()=>b.classList.remove('on'));
+  inp.addEventListener('keydown',e=>{
+    if(e.key!=='Enter'||e.isComposing)return;
+    e.preventDefault();
+    const all=[...document.querySelectorAll('.b input')],i=all.indexOf(inp);
+    if(i<all.length-1)all[i+1].focus();else{inp.blur();grade()}
+  });
+}
+
+function grade(){
+  if(!cur||cur.graded)return;
+  cur.graded=true;let ok=0;
+  document.querySelectorAll('.b').forEach(b=>{
+    const c=cur.picks[+b.dataset.i],inp=b.querySelector('input');
+    const ans=[...c.t].filter(isF),typed=[...inp.value].filter(isT);
+    const right=typed.join('')===ans.join('');
+    b.querySelectorAll('.c:not(.f)').forEach((el,k)=>{el.textContent=ans[k];el.classList.remove('h','cur');el.classList.add(typed[k]===ans[k]?'ok':'no')});
+    b.querySelector('.over').textContent='';
+    if(!right&&typed.length)b.insertAdjacentHTML('beforeend',`<span class="you">${esc(inp.value.trim())}</span>`);
+    inp.disabled=true;inp.remove();
+    const s=st.stats[c.id]||(st.stats[c.id]={r:0,x:0});
+    if(right){ok++;s.r++;s.x=Math.max(0,s.x-1)}else s.x++;
+  });
+  save();
+  $('score').textContent=ok+' / '+cur.picks.length;
+  $('go').textContent='다음';$('retry').hidden=false;
+  const dg=$('dg');if(dg)dg.open=true;
+}
+
+// 듣기(TTS): 현재 모델 원문을 줄 단위로 읽고, 전체/묶음이면 다음 모델로 이어 읽기
+const SS=window.speechSynthesis;let tq=null;
+const say=t=>t.replace(/·/g,', ').replace(/→/g,' 그리고 ').replace(/[‘’]/g,'');
+function ttsStop(){if(!SS)return;tq=null;try{SS.cancel()}catch(e){}document.querySelectorAll('.ln.rd').forEach(e=>e.classList.remove('rd'));$('tts').setAttribute('aria-pressed','false');$('tts').textContent='듣기'}
+function ttsBuild(m){
+  const q=[{t:`모델 ${m.id}. ${m.name}.`}],els=[...document.querySelectorAll('#q .ln')];let k=0,si=-1;
+  for(const L of m.lines){
+    if(L.si!==si){si=L.si;q.push({t:m.s[si][0]+'.'})}
+    if(L.sub){q.push({t:L.sub+'.'});continue}
+    const el=els[k++];
+    (L.t.length>70?L.t.split(/(?<=[.,])\s/):[L.t]).forEach(t=>q.push({t,el}));
+  }
+  return q;
+}
+function ttsStep(){
+  if(!tq)return;
+  document.querySelectorAll('.ln.rd').forEach(e=>e.classList.remove('rd'));
+  if(tq.i>=tq.q.length){
+    if(st.model==='all'||st.model[0]==='g'){next();tq={q:ttsBuild(cur.m),i:0};}
+    else return ttsStop();
+  }
+  const it=tq.q[tq.i],u=new SpeechSynthesisUtterance(say(it.t));
+  u.lang='ko-KR';u.rate=+st.rate||1;
+  const v=SS.getVoices().find(v=>/^ko/i.test(v.lang));if(v)u.voice=v;
+  u.onend=()=>{if(tq){tq.i++;ttsStep()}};
+  u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')ttsStop()};
+  if(it.el){it.el.classList.add('rd');it.el.scrollIntoView({block:'center',behavior:'smooth'})}
+  SS.speak(u);
+}
+if(!SS){$('tts').disabled=true;$('tts').textContent='듣기 불가';$('rate').hidden=true}
+$('tts').onclick=()=>{if(tq)return ttsStop();if(!cur)return;SS.cancel();tq={q:ttsBuild(cur.m),i:0};$('tts').setAttribute('aria-pressed','true');$('tts').textContent='정지';ttsStep()};
+$('rate').onchange=e=>{st.rate=e.target.value;save()};
+$('q').addEventListener('click',e=>{if(e.target.id==='rf'&&cur&&!cur.memo)render(cur.m,pick(cur.m,+st.cnt))});
+function show(m){st.mode==='0'?renderMemo(m,0):render(m,pick(m,+st.cnt))}
+function next(){show(nextModel())}
+$('go').onclick=()=>{ttsStop();if(cur&&cur.memo)return cur.lv<4?renderMemo(cur.m,cur.lv+1):next();cur&&!cur.graded?grade():next()};
+$('retry').onclick=()=>(ttsStop(),0)||cur.memo?renderMemo(cur.m,Math.max(0,cur.lv-1)):render(cur.m,cur.picks);
+
+function sync(){
+  document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.mode));
+  $('model').value=st.model;$('cnt').value=st.cnt;$('rate').value=st.rate||'1';$('cnt').hidden=st.mode==='0';
+}
+$('mode').onclick=e=>{const m=e.target.dataset&&e.target.dataset.m;if(!m)return;ttsStop();const was=st.mode;st.mode=m;save();sync();if(!cur)return;if(m==='0')renderMemo(cur.m,0);else if(was==='0')render(cur.m,pick(cur.m,+st.cnt));else render(cur.m,cur.picks)};
+$('model').onchange=e=>{ttsStop();st.model=e.target.value;st.deck=[];save();next()};
+$('cnt').onchange=e=>{st.cnt=e.target.value;save();next()};
+sync();next();
+}
+</script>
+</body>
+</html>
