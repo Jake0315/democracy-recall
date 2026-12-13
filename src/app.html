@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>민주주의론 빈칸 회상</title>
-<meta name="claude:search" content="민주주의론 11개 모델 설명을 문장으로 보여 주고 중요도에 따라 무작위로 뚫린 빈칸을 주관식으로 채우는 회상 연습 도구입니다. 빈칸은 띄어쓰기와 칸 수만 보이며, 1단계는 초성 힌트, 2단계는 실전처럼 빈칸만 나옵니다. 단어 시험지, 플래시카드, 백지 테스트와 비슷합니다.">
+<title>기말 회상 연습</title>
+<meta name="claude:search" content="민주주의론 11개 모델 빈칸 회상(초성 힌트·실전·외우기·도식·듣기)과 교육사회학 서술형 5문항 회상(흐름 뼈대·앞글자 줄기·단서 회상 카드·백지 쓰기 핵심어 대조·듣기)을 한 앱에서 연습하는 시험 대비 도구입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#eee);--mute:light-dark(#777,#999);--line:light-dark(#d4d4d4,#3a3a3a);--cell:light-dark(#f4f4f4,#1d1d1d);--ac:light-dark(#0a6cff,#5c9dff);--ok:light-dark(#0b8a3e,#4fd17f);--okb:light-dark(#e3f6ea,#0f2b1a);--no:light-dark(#c62828,#ff6b6b);--nob:light-dark(#fdeaea,#311414)}
@@ -35,6 +35,37 @@ p{margin:0;line-height:2.3;word-break:keep-all}
 .c.no{background:var(--nob);border-color:var(--no);color:var(--no);font-weight:700}
 .b input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;padding:0;margin:0;caret-color:transparent}
 .over{color:var(--no);font-size:13px;align-self:center}.over:empty{display:none}
+[hidden]{display:none!important}
+#home{max-width:520px;margin:0 auto;padding:48px 16px;display:grid;gap:14px}
+#home h1{margin:0 0 10px}
+.sub2{font:inherit;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:20px;cursor:pointer;display:grid;gap:4px}
+.sub2 b{font-size:21px}.sub2 span{color:var(--mute);font-size:15px}
+.sub2:hover{border-color:var(--ink)}
+.bk{width:44px;padding:0;font-size:20px}
+.pt{color:var(--mute);font-size:14px;margin:0}
+.pr{border-left:3px solid var(--line);padding:4px 0 4px 12px;margin:10px 0;line-height:1.6;word-break:keep-all}
+.mn{background:var(--cell);border-radius:10px;padding:10px 12px;line-height:1.6;margin:12px 0;word-break:keep-all}
+.mn b,.lab{display:inline-block;font-size:12px;color:var(--bg);background:var(--ac);border-radius:5px;padding:0 6px;margin-right:6px;vertical-align:1px}
+.pn{border:1px solid var(--line);border-radius:12px;padding:12px;cursor:default}
+.pn.tap{cursor:pointer}
+.ph{font-weight:700;line-height:1.4;word-break:keep-all}
+.pg{margin-top:6px;line-height:1.55;word-break:keep-all}
+.kws{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.kw{font-size:14px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--cell);cursor:pointer;line-height:1.5}
+.kw.h{color:var(--mute);letter-spacing:.08em}
+.kw.ok{border-color:var(--ok);color:var(--ok);background:var(--okb)}.kw.no{border-color:var(--no);color:var(--no);background:var(--nob)}
+.tx{margin-top:10px;line-height:1.75;word-break:keep-all}
+.tx p{line-height:1.75;margin:0 0 8px}
+mark{background:color-mix(in srgb,var(--ac) 20%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.hid{color:var(--mute);font-size:14px;margin-top:6px}
+details.tx summary{cursor:pointer;color:var(--ac);min-height:36px;display:flex;align-items:center}
+.cue{font-size:20px;font-weight:700;line-height:1.45;margin:14px 0;word-break:keep-all}
+.rv2{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.rv2 button,.act .r{font:inherit;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 16px;cursor:pointer}
+textarea{width:100%;min-height:42vh;font:inherit;font-size:16px;line-height:1.7;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);color:var(--ink);resize:vertical}
+.cov{font-size:28px;font-weight:700}
+.prog{color:var(--mute);font-size:14px}
+.pn.rd{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
 .tb{font:inherit;font-size:15px;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
 .tb[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
 .ln.rd{background:color-mix(in srgb,var(--ac) 16%,transparent);border-radius:4px}
@@ -64,8 +95,13 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-of
 </style>
 </head>
 <body>
+<div id="home"><h1>기말 회상 연습</h1>
+<button class="sub2" data-go="dm"><b>민주주의론</b><span>11개 모델 · 원문 빈칸 통암기</span></button>
+<button class="sub2" data-go="es"><b>교육사회학</b><span>5문항 서술형 · 큰 줄기로 답안 떠올리기</span></button>
+</div>
+<div id="dm" hidden>
 <main>
-<div class="bar">
+<div class="bar"><button class="tb bk" data-home aria-label="과목 선택">←</button>
 <div class="seg" id="mode"><button data-m="0">외우기</button><button data-m="1">1단계</button><button data-m="2">2단계</button></div>
 <button id="tts" class="tb" aria-pressed="false">듣기</button><select id="rate" aria-label="읽기 속도"><option value="0.8">0.8×</option><option value="1">1.0×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select>
 <select id="model" aria-label="모델"></select>
@@ -74,9 +110,20 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-of
 <div id="q"></div>
 </main>
 <div class="act"><div><span class="score" id="score"></span><button id="retry" hidden>다시</button><button class="main" id="go">채점</button></div></div>
+</div>
+<div id="es" hidden>
+<main>
+<div class="bar"><button class="tb bk" data-home aria-label="과목 선택">←</button><div class="seg" id="emode"><button data-m="0">흐름</button><button data-m="1">단서 회상</button><button data-m="2">백지 쓰기</button></div><button id="etts" class="tb" aria-pressed="false">듣기</button>
+<select id="eq" aria-label="문항"></select>
+</div>
+<div id="eq2"></div>
+</main>
+<div class="act"><div id="eact"></div></div>
+</div>
 <script>
 /*DATA*/
 /*DIAG*/
+/*ES*/
 {
 const BASE={3:6,2:3,1:1};
 const KEY='dm-recall-v1';
@@ -226,7 +273,7 @@ function grade(){
 // 듣기(TTS): 현재 모델 원문을 줄 단위로 읽고, 전체/묶음이면 다음 모델로 이어 읽기
 const SS=window.speechSynthesis;let tq=null;
 const say=t=>t.replace(/·/g,', ').replace(/→/g,' 그리고 ').replace(/[‘’]/g,'');
-function ttsStop(){if(!SS)return;tq=null;try{SS.cancel()}catch(e){}document.querySelectorAll('.ln.rd').forEach(e=>e.classList.remove('rd'));$('tts').setAttribute('aria-pressed','false');$('tts').textContent='듣기'}
+function ttsStop(){if(!SS)return;tq=null;try{SS.cancel()}catch(e){}document.querySelectorAll('.rd').forEach(e=>e.classList.remove('rd'));['tts','etts'].forEach(id=>{$(id).setAttribute('aria-pressed','false');$(id).textContent='듣기'})}
 function ttsBuild(m){
   const q=[{t:`모델 ${m.id}. ${m.name}.`}],els=[...document.querySelectorAll('#q .ln')];let k=0,si=-1;
   for(const L of m.lines){
@@ -239,8 +286,9 @@ function ttsBuild(m){
 }
 function ttsStep(){
   if(!tq)return;
-  document.querySelectorAll('.ln.rd').forEach(e=>e.classList.remove('rd'));
+  document.querySelectorAll('.rd').forEach(e=>e.classList.remove('rd'));
   if(tq.i>=tq.q.length){
+    if(tq.es)return ttsStop();
     if(st.model==='all'||st.model[0]==='g'){next();tq={q:ttsBuild(cur.m),i:0};}
     else return ttsStop();
   }
@@ -269,6 +317,107 @@ $('mode').onclick=e=>{const m=e.target.dataset&&e.target.dataset.m;if(!m)return;
 $('model').onchange=e=>{ttsStop();st.model=e.target.value;st.deck=[];save();next()};
 $('cnt').onchange=e=>{st.cnt=e.target.value;save();next()};
 sync();next();
+// 과목 선택
+function goSub(k){ttsStop();$('home').hidden=k!=='home';$('dm').hidden=k!=='dm';$('es').hidden=k!=='es';if(k==='es')esRender();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-home]');if(!b)return;goSub(b.dataset.go||'home')});
+// ===== 교육사회학 =====
+st.es=Object.assign({mode:'0',q:'q1',lv:0,r:{},dr:{}},st.es||{});
+const EQ=EM.map((q,i)=>Object.assign(q,{prompt:ER[i].prompt,parts:q.parts.map((p,j)=>Object.assign(p,{h:ER[i].parts[j].h,p:ER[i].parts[j].p,id:q.id+'-'+j}))}));
+const ELV=['전체 보기','줄기 + 핵심어','줄기 + 초성','줄기만','제목만'];
+const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function hl(t,kws){const re=new RegExp(kws.slice().sort((a,b)=>b.length-a.length).map(rx).join('|'),'g');let o='',p=0;t.replace(re,(m,i)=>{o+=esc(t.slice(p,i))+'<mark>'+esc(m)+'</mark>';p=i+m.length;return m});return o+esc(t.slice(p))}
+function kc(k){let st0=true;return [...k].map(ch=>{const w=st0;st0=ch===' ';if(/[가-힣]/.test(ch))return cho(ch);if(/[A-Za-z]/.test(ch))return w?ch:'·';return ch}).join('')}
+const chips=(kws,hide)=>'<div class="kws">'+kws.map(k=>`<span class="kw${hide?' h':''}" data-k="${esc(k)}" data-c="${esc(kc(k))}">${esc(hide?kc(k):k)}</span>`).join('')+'</div>';
+const paras=p=>p.p.map(x=>`<p>${hl(x,p.kw)}</p>`).join('');
+const curQ=()=>EQ.find(q=>q.id===st.es.q)||EQ[0];
+function esSync(){
+  document.querySelectorAll('#emode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.es.mode));
+  $('eq').innerHTML=(st.es.mode==='1'?'<option value="all">전체 문항</option>':'')+EQ.map(q=>`<option value="${q.id}">${esc(q.short)} (${esc(q.pts)})</option>`).join('');
+  if(st.es.mode!=='1'&&st.es.q==='all')st.es.q='q1';
+  $('eq').value=st.es.q;
+}
+function esHead(q){return `<div class="hd"><h1>${esc(q.short)}</h1></div><p class="pt">${esc(q.pts)}</p><div class="pr">${esc(q.prompt)}</div>`}
+function esRender(){
+  ttsStop();esSync();save();
+  ({'0':esFlow,'1':esCard,'2':esBlank})[st.es.mode]();
+}
+// 1) 흐름: 선행조직자(뼈대) + 점진적 단서 제거
+function esFlow(){
+  const q=curQ(),lv=st.es.lv||0;
+  let h=esHead(q)+(lv<4?`<div class="mn"><b>앞글자 줄기</b>${esc(q.mn)}</div>`:'')+'<div class="fl">';
+  q.parts.forEach((p,j)=>{
+    if(j)h+=`<div class="ar">${esc(q.parts[j-1].lk)}</div>`;
+    h+=`<div class="pn${lv>=2?' tap':''}" data-j="${j}"><div class="ph">${esc(p.h)}</div>`;
+    if(lv<4)h+=`<div class="pg"><span class="lab">줄기</span>${esc(p.g)}</div>`;else h+='<div class="hid">눌러서 줄기 보기</div>';
+    if(lv<=1)h+=chips(p.kw,false);else if(lv===2)h+=chips(p.kw,true);
+    if(lv===0)h+=`<div class="tx">${paras(p)}</div>`;else if(lv===1)h+=`<details class="tx"><summary>모범답안 펼치기</summary>${paras(p)}</details>`;
+    h+='</div>';
+  });
+  $('eq2').innerHTML=h+'</div>';
+  $('eact').innerHTML=`<span class="score">${ELV[lv]}</span><button class="r" id="eless" ${lv?'':'hidden'}>덜 가리기</button><button class="main" id="emore">${lv<4?'더 가리기':'처음부터'}</button>`;
+  $('emore').onclick=()=>{st.es.lv=lv<4?lv+1:0;esRender()};
+  if($('eless'))$('eless').onclick=()=>{st.es.lv=Math.max(0,lv-1);esRender()};
+  document.querySelectorAll('#eq2 .pn.tap').forEach(n=>n.onclick=e=>{
+    const p=q.parts[+n.dataset.j];if(e.target.classList.contains('kw'))return;
+    if(n.dataset.open){n.dataset.open='';esRender();return}
+    n.dataset.open=1;n.querySelector('.hid')?.remove();
+    if(lv>=4)n.insertAdjacentHTML('beforeend',`<div class="pg"><span class="lab">줄기</span>${esc(p.g)}</div>`);
+    if(lv>=3)n.insertAdjacentHTML('beforeend',chips(p.kw,false));
+  });
+  bindChips();window.scrollTo(0,0);
+}
+function bindChips(){document.querySelectorAll('#eq2 .kw.h').forEach(c=>c.onclick=e=>{e.stopPropagation();const on=c.classList.toggle('h');c.textContent=on?c.dataset.c:c.dataset.k})}
+// 2) 단서 회상: 질문 단서 → 줄기 → 핵심어·답안, 자기평가로 간격 반복
+let ecur=null;
+function esPick(){
+  const pool=(st.es.q==='all'?EQ:[curQ()]).flatMap(q=>q.parts.map(p=>({q,p})));
+  const W={0:4,1:8,2:4,3:1};
+  const ws=pool.map(x=>{const r=st.es.r[x.p.id];return (ecur&&ecur.p.id===x.p.id&&pool.length>1)?0:W[r?r.l:0]});
+  let t=ws.reduce((a,b)=>a+b,0)*Math.random(),i=0;for(;i<pool.length-1;i++){t-=ws[i];if(t<=0)break}
+  return pool[i];
+}
+function esCard(stage=0){
+  if(stage===0)ecur=esPick();
+  const {q,p}=ecur,pool=(st.es.q==='all'?EQ:[curQ()]).flatMap(q=>q.parts);
+  const known=pool.filter(x=>(st.es.r[x.id]||{}).l===3).length;
+  let h=`<p class="prog">${esc(q.short)} · ${esc(p.h)} &nbsp;|&nbsp; 앎 ${known} / ${pool.length}</p><div class="cue">${esc(p.cue)}</div>`;
+  h+='<p class="hid">먼저 머릿속으로(또는 입으로) 답을 떠올린 뒤 확인하세요.</p>';
+  if(stage>=1)h+=`<div class="mn"><b>줄기</b>${esc(p.g)}</div>`;
+  if(stage>=2)h+=chips(p.kw,false)+`<div class="tx">${paras(p)}</div>`;
+  h+='<div class="rv2">'+(stage<1?'<button id="s1">줄기 보기</button>':'')+(stage<2?'<button id="s2">답 보기</button>':'')+'</div>';
+  $('eq2').innerHTML=h;
+  if($('s1'))$('s1').onclick=()=>esCard(1);
+  if($('s2'))$('s2').onclick=()=>esCard(2);
+  $('eact').innerHTML='<button class="r" data-l="1">다시</button><button class="r" data-l="2">애매</button><button class="main" data-l="3">앎</button>';
+  document.querySelectorAll('#eact [data-l]').forEach(b=>b.onclick=()=>{const r=st.es.r[p.id]||(st.es.r[p.id]={l:0,n:0});r.l=+b.dataset.l;r.n++;save();esCard(0)});
+  window.scrollTo(0,0);
+}
+// 3) 백지 쓰기: 자유 회상 후 핵심어 자동 대조
+function esBlank(){
+  const q=curQ();
+  $('eq2').innerHTML=esHead(q)+`<textarea id="ta" placeholder="문제를 보고 답안을 처음부터 써 보세요. 서론 → 개념 → 분석 → 결론 순서로." spellcheck="false">${esc(st.es.dr[q.id]||'')}</textarea><div id="res"></div>`;
+  $('ta').oninput=e=>{st.es.dr[q.id]=e.target.value;save()};
+  $('eact').innerHTML='<button class="r" id="eclr">지우기</button><button class="main" id="echk">대조</button>';
+  $('eclr').onclick=()=>{const ta=$('ta');if(!ta.value||$('eclr').dataset.sure){ta.value='';st.es.dr[q.id]='';save();$('res').innerHTML='';$('eclr').textContent='지우기';delete $('eclr').dataset.sure}else{$('eclr').dataset.sure=1;$('eclr').textContent='한 번 더 누르면 지움'}};
+  $('echk').onclick=()=>{
+    const n=s=>s.toLowerCase().replace(/[\s·,.'‘’"“”()]/g,''),t=n($('ta').value);
+    let hit=0,all=0;
+    const rows=q.parts.map(p=>{const f=p.kw.map(k=>{const ok=t.includes(n(k));hit+=ok;all++;return `<span class="kw ${ok?'ok':'no'}">${esc(k)}</span>`});const c=p.kw.filter(k=>t.includes(n(k))).length;
+      return `<div class="pn"><div class="ph">${esc(p.h)} · ${c}/${p.kw.length}</div><div class="pg"><span class="lab">줄기</span>${esc(p.g)}</div><div class="kws">${f.join('')}</div><details class="tx"><summary>모범답안</summary>${paras(p)}</details></div>`});
+    $('res').innerHTML=`<p class="cov">핵심어 ${Math.round(hit/all*100)}% <span class="prog">(${hit}/${all})</span></p><div class="fl" style="gap:10px">${rows.join('')}</div>`;
+    $('res').scrollIntoView({behavior:'smooth'});
+  };
+}
+$('emode').onclick=e=>{const m=e.target.dataset&&e.target.dataset.m;if(!m)return;st.es.mode=m;esRender()};
+$('eq').onchange=e=>{st.es.q=e.target.value;st.es.lv=0;ecur=null;esRender()};
+$('etts').onclick=()=>{
+  if(tq)return ttsStop();if(!SS)return;
+  const q=st.es.mode==='1'&&ecur?ecur.q:curQ(),nodes=[...document.querySelectorAll('#eq2 .pn')];
+  const list=[{t:q.short+'. '+q.pts+'.'},{t:q.prompt}];
+  q.parts.forEach((p,j)=>{const el=st.es.mode==='0'?nodes[j]:null;list.push({t:p.h.replace(/^[0-9Ⅰ-Ⅵ]+\.\s*/,'')+'.',el});p.p.forEach(x=>x.split(/(?<=[.])\s/).forEach(t=>list.push({t,el})))});
+  SS.cancel();tq={q:list,i:0,es:true};$('etts').setAttribute('aria-pressed','true');$('etts').textContent='정지';ttsStep();
+};
+if(!SS){$('etts').disabled=true;$('etts').textContent='듣기 불가'}
 }
 </script>
 </body>
